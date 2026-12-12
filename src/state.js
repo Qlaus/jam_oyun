@@ -58,6 +58,7 @@ export function createGame(seed = randomSeed(), mode = 'ai') {
     players: CONFIG.playerNames.map((name, i) => ({
       name,
       snow: CONFIG.startSnow + (i === 1 ? CONFIG.secondPlayerBonus : 0),
+      clockMs: CONFIG.clock.startSeconds * 1000, // kalan süre
     })),
     turn: 0, // sırası gelen oyuncu (0 Mavi, 1 Turuncu)
     round: 1,

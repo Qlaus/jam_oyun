@@ -1,6 +1,6 @@
 // İlk oyun rehberi: oyundaki olaylara göre ilerleyen üç kısa adım.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-v3'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
+const STORAGE_KEY = 'kartopu-tutorial-v4'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
@@ -9,12 +9,12 @@ const STEPS = [
     advanceOn: 'capture',
   },
   {
-    text: 'Güzel! Her tur en fazla 2 kare alabilirsin. Bir kareyi iki yandan sararsan daha ucuza alırsın. Bitince “Turu bitir”e bas.',
-    advanceOn: 'endTurn',
+    waitFor: 'myTurn',
+    text: 'Satranç gibi: her sırada tek hamle, sonra sıra kendiliğinden geçer. Her sıra başında 2 kar + karelerinin değerinin yarısı kadar kar gelir. Bir kareyi iki yandan sararsan ucuza alırsın; biriktirmek için “Pas geç”.',
+    button: 'Devam',
   },
   {
-    waitFor: 'myTurn',
-    text: 'Tur başında 2 kar + karelerinin değerinin yarısı kadar kar geldi; harcamadığın kar birikir. Biriktirip rakibin karesine saldırabilirsin; kavgada kar ezilir, karenin değeri 2 düşer. 20 tur sonunda en çok karesi olan kazanır!',
+    text: 'Rakibin karesine saldırabilirsin; kavgada kar ezilir, değeri 2 düşer. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var, her hamle +2 saniye, süren biterse kaybedersin!',
     button: 'Başlayalım',
   },
 ];
@@ -59,13 +59,16 @@ export function isTutorialDone() {
 
 export function startTutorial() { goTo(0); }
 
+// Rehber kartı açıkken saat durur
+export function isTutorialShowing() { return step >= 0 && visible; }
+
 export function stopTutorial() {
   step = -1;
   visible = false;
   render();
 }
 
-// Oyundan gelen olaylar: 'capture', 'endTurn', 'myTurn'
+// Oyundan gelen olaylar: 'capture', 'myTurn'
 export function notifyTutorial(event) {
   const s = STEPS[step];
   if (!s) return;

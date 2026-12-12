@@ -8,14 +8,31 @@ const $ = (id) => document.getElementById(id);
 const REASONS = {
   tiles: `${CONFIG.winTiles} kareye ulaştı`,
   wipeout: 'rakibin hiç karesi kalmadı',
-  rounds: `${CONFIG.roundLimit} tur sonunda daha çok karesi var`,
-  value: `${CONFIG.roundLimit} tur sonunda kare sayısı eşit, toplam kar değeri daha yüksek`,
-  draw: 'kare sayısı ve toplam değer eşit',
+  time: 'rakibin süresi bitti',
 };
 
 const playerColor = (p) => CONFIG.colors.players[p].top;
 
-// Üst çubuk: sıra, kar, tur, kare sayıları
+// Saat biçimi: 2:05; son 10 saniyede ondalık gösterilir (9.4)
+function formatClock(ms) {
+  if (ms < 10000) return (Math.floor(ms / 100) / 10).toFixed(1);
+  const total = Math.ceil(ms / 1000);
+  const sec = total % 60;
+  return `${Math.floor(total / 60)}:${sec < 10 ? '0' : ''}${sec}`;
+}
+
+// Sadece saatleri günceller (saniyede birkaç kez çağrılır)
+export function updateClocks(state, running) {
+  for (const p of [0, 1]) {
+    const el = $(`clock-${p}`);
+    const ms = state.players[p].clockMs;
+    el.textContent = formatClock(ms);
+    el.classList.toggle('active', running && state.turn === p);
+    el.classList.toggle('low', ms <= CONFIG.clock.lowSeconds * 1000);
+  }
+}
+
+// Üst çubuk: sıra, kar, kare sayıları
 export function updateBar(state, { aiThinking }) {
   const label = $('turn-label');
   const name = state.players[state.turn].name;
@@ -23,19 +40,17 @@ export function updateBar(state, { aiThinking }) {
   label.style.background = playerColor(state.turn);
   label.style.color = CONFIG.colors.players[state.turn].text;
   $('snow').textContent = state.players[state.turn].snow;
-  $('actions').textContent = state.actionsLeft;
-  $('actions-max').textContent = CONFIG.actionsPerTurn;
-  $('round').textContent = Math.min(state.round, CONFIG.roundLimit);
-  $('round-limit').textContent = CONFIG.roundLimit;
   $('tiles-0').textContent = countTiles(state, 0);
   $('tiles-1').textContent = countTiles(state, 1);
 }
 
 // Alt bilgi satırı: üzerine gelinen karenin fiyatı ya da bu turun geliri
-export function updateInfo(state, hoverAction, { confirmHint = false } = {}) {
+export function updateInfo(state, hoverAction, { confirmHint = false, notice = '' } = {}) {
   const info = $('info');
-  if (hoverAction && state.actionsLeft <= 0) {
-    info.textContent = 'Bu turdaki hamlelerin bitti: “Turu bitir”e bas';
+  if (notice) {
+    info.textContent = notice;
+  } else if (hoverAction && state.actionsLeft <= 0) {
+    info.textContent = 'Sıra rakibe geçiyor…';
   } else if (hoverAction) {
     const verb = hoverAction.type === 'claim' ? 'Boş kareyi al' : 'Rakibe saldır';
     const enough = hoverAction.cost <= state.players[state.turn].snow;
@@ -62,11 +77,9 @@ export function flashInfo() {
   info.classList.add('shake');
 }
 
-// Yapacak hamle kalmadıysa "Turu bitir" düğmesi dikkat çeker
-export function setEndTurnState(enabled, ready) {
-  const btn = $('end-turn');
-  btn.disabled = !enabled;
-  btn.classList.toggle('ready', enabled && ready);
+// "Pas geç" düğmesi sadece insan sırasında açık
+export function setPassState(enabled) {
+  $('pass').disabled = !enabled;
 }
 
 export function updateMuteButton() {
@@ -75,8 +88,8 @@ export function updateMuteButton() {
   btn.setAttribute('aria-label', isMuted() ? 'Sesi aç' : 'Sesi kapat');
 }
 
-export function bindControls({ onEndTurn, onMute }) {
-  $('end-turn').addEventListener('click', onEndTurn);
+export function bindControls({ onPass, onMute }) {
+  $('pass').addEventListener('click', onPass);
   $('mute').addEventListener('click', onMute);
   updateMuteButton();
 }

@@ -92,9 +92,18 @@ export function startTurn(state) {
   state.actionsLeft = CONFIG.actionsPerTurn;
 }
 
-// Sırayı rakibe geçirir; iki oyuncu da oynadıysa tur sayısı artar
+// Satranç saati: sıradaki oyuncunun süresinden düşer; süre biterse rakip kazanır
+export function spendTime(state, ms) {
+  if (state.winner) return;
+  const p = state.players[state.turn];
+  p.clockMs = Math.max(0, p.clockMs - ms);
+  if (p.clockMs === 0) state.winner = { player: 1 - state.turn, reason: 'time' };
+}
+
+// Sırayı rakibe geçirir; oynayan oyuncunun saatine ek süre eklenir
 export function endTurn(state) {
   if (state.winner) return;
+  state.players[state.turn].clockMs += CONFIG.clock.incrementSeconds * 1000;
   state.turn = 1 - state.turn;
   if (state.turn === 0) state.round += 1;
   state.lastAction = null;
@@ -102,7 +111,7 @@ export function endTurn(state) {
   if (!state.winner) startTurn(state);
 }
 
-// Kazananı bulur: { player: 0|1|-1 (berabere), reason } ya da null
+// Kazananı bulur (süre bitimi spendTime'da): { player: 0|1|-1 (berabere), reason } ya da null
 export function checkWinner(state) {
   const counts = [countTiles(state, 0), countTiles(state, 1)];
   for (const p of [0, 1]) {
@@ -110,12 +119,6 @@ export function checkWinner(state) {
   }
   for (const p of [0, 1]) {
     if (counts[p] === 0) return { player: 1 - p, reason: 'wipeout' };
-  }
-  if (state.round > CONFIG.roundLimit) {
-    if (counts[0] !== counts[1]) return { player: counts[0] > counts[1] ? 0 : 1, reason: 'rounds' };
-    const values = [totalValue(state, 0), totalValue(state, 1)];
-    if (values[0] !== values[1]) return { player: values[0] > values[1] ? 0 : 1, reason: 'value' };
-    return { player: -1, reason: 'draw' };
   }
   return null;
 }

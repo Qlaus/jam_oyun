@@ -11,11 +11,9 @@
   <header id="bar">
     <span id="turn-label" class="pill">Sıra: Mavi</span>
     <span>Kar: <b id="snow">0</b></span>
-    <span>Hamle: <b id="actions">2</b>/<span id="actions-max">2</span></span>
     <span class="sep">|</span>
-    <span>Tur: <b id="round">1</b>/<span id="round-limit">30</span></span>
-    <span class="sep">|</span>
-    <span class="score"><i class="dot blue"></i><b id="tiles-0">1</b> <i class="dot orange"></i><b id="tiles-1">1</b></span>
+    <span class="score"><i class="dot blue"></i><b id="tiles-0">1</b> <span id="clock-0" class="clock">3:00</span></span>
+    <span class="score"><i class="dot orange"></i><b id="tiles-1">1</b> <span id="clock-1" class="clock">3:00</span></span>
   </header>
 
   <main id="stage">
@@ -34,7 +32,7 @@
     <span id="info"></span>
     <div class="tools">
       <button id="mute" class="btn icon" aria-label="Sesi kapat">♪</button>
-      <button id="end-turn" class="btn primary">Turu bitir</button>
+      <button id="pass" class="btn">Pas geç</button>
     </div>
   </footer>
 
@@ -44,8 +42,8 @@
       <p class="tagline">Kar toplayan büyür.</p>
       <ol class="rules">
         <li><b>Kar topla:</b> her tur 2 kar + karelerinin değerinin yarısı kadar kar gelir. Harcamadığın kar birikir.</li>
-        <li><b>2 kare al:</b> her tur en fazla 2 hamle. Etiketteki sayı fiyattır. İki yandan sardığın kare ucuzdur. Rakibin karesi pahalıdır ve kavgada kar ezilir: değeri 2 düşer.</li>
-        <li><b>Kazan:</b> 20 tur sonunda en çok karesi olan kazanır. 33 kareye ulaşan ya da rakibi silen hemen kazanır.</li>
+        <li><b>1 kare al:</b> satranç gibi her sırada tek hamle, sonra sıra kendiliğinden geçer. Etiketteki sayı fiyattır. İki yandan sardığın kare ucuzdur. Rakibin karesi pahalıdır ve kavgada kar ezilir: değeri 2 düşer.</li>
+        <li><b>Kazan:</b> 33 kareye ulaş ya da rakibi sil. Herkesin 3 dakikası var, her hamle +2 saniye; süresi biten kaybeder.</li>
       </ol>
       <div class="buttons">
         <button id="play-ai" class="btn primary">Yapay zekâya karşı</button>

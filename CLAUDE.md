@@ -5,13 +5,15 @@ Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçi
 ## Oyun kuralları
 - Tahta 8x8, her karenin kar değeri 1-5, harita simetrik ve seed'li üretilir.
 - Mavi sol üst, Turuncu sağ alt köşeden başlar; başlangıçta 1 kare ve 5 kar.
-- Tur başında gelir = 2 + sahip olunan karelerin değer toplamının yarısı (aşağı yuvarlanır). Harcanmayan kar birikir.
-- Her tur en fazla 2 hamle (kare alma ya da saldırı).
+- Sıra başında gelir = 2 + sahip olunan karelerin değer toplamının yarısı (aşağı yuvarlanır). Harcanmayan kar birikir.
+- Satranç gibi her sırada tek hamle (kare alma ya da saldırı); hamleden sonra sıra kendiliğinden geçer. "Pas geç" ile kar biriktirilir; alınacak kare yoksa sıra kendiliğinden geçer.
 - Boş komşu kareyi alma maliyeti = kare değeri + 1. Rakip komşu karesine saldırı = kare değeri + 3. Fethedilen kare o tur gelir getirmez.
 - Kuşatma: hedefe ilk komşuluktan sonraki her komşu kare fiyatı 1 düşürür (en az 1).
 - Ezilen kar: saldırıyla alınan karenin değeri 2 düşer (en az 1). Aynı karenin sonsuz el değiştirmesini önler.
 - Ayar (varsayılan kapalı): donmuş sınır, rakibe komşu kareler gelir getirmez.
-- Kazanma: 33+ kare, ya da rakibin karesi kalmaması, ya da 20. turdan sonra en çok kare (eşitlikte toplam değer).
+- Kazanma: 33+ kare ya da rakibin karesi kalmaması. Tur sınırı yok.
+- Satranç saati: 3 dk + hamle başı 2 sn; süresi biten kaybeder. Saat menüde, sıra geçişinde, rehber kartı açıkken ve sekme gizliyken durur. Yapay zekânın düşünme süresi kendi saatinden düşer.
+- Not: tek hamle + tur sınırsız kurallarda simülasyonda oyunların yarısı başa baş kilitleniyor; şimdilik bunu saat bitiriyor, dengeleyici bir mekanik bekleniyor.
 - Denge simülasyonla ayarlandı; bir sayıyı değiştirirsen yapay zekâya karşı yapay zekâ simülasyonuyla yeniden ölç.
 - Tüm sayılar src/config.js içinde; kodda sihirli sayı yok.
 

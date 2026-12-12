@@ -5,7 +5,7 @@ export const CONFIG = {
   maxValue: 5,
   claimExtra: 1,      // boş kare alma: değer + 1
   attackExtra: 3,     // rakip karesine saldırı: değer + 3
-  actionsPerTurn: 2,  // her tur en fazla bu kadar kare alınır; harcanmayan kar birikir
+  actionsPerTurn: 1,  // satranç gibi: her tur tek hamle, sonra sıra otomatik geçer; harcanmayan kar birikir
   siegeDiscount: 1,   // kuşatma: ilk komşudan sonraki her komşu karen fiyatı bu kadar düşürür
   baseIncome: 2,     // her tur karelerden bağımsız gelen sabit kar
   incomeRate: 0.5,      // gelir = sahip olunan değerler toplamı × bu oran (aşağı yuvarlanır)
@@ -14,12 +14,13 @@ export const CONFIG = {
   frozenFrontier: false, // açıksa rakibe komşu kareler gelir getirmez; simülasyonda Mavi'yi kayırdı (%88)
   startSnow: 5,
   secondPlayerBonus: 0, // ikinci oynayana ek başlangıç karı (simülasyonda 0 en dengelisi)
-  roundLimit: 20,
+  clock: { startSeconds: 180, incrementSeconds: 2, lowSeconds: 20 }, // satranç saati: 3 dk + hamle başı 2 sn; süresi biten kaybeder
   winTiles: 33,       // 64 karenin yarısından fazlası
   valueNoise: 1,      // harita üretiminde değere eklenen ± rastgelelik
 
   playerNames: ['Mavi', 'Turuncu'],
-  aiDelayMs: 400,
+  aiDelayMs: 600,     // yapay zekânın düşünme süresi (kendi saatinden düşer)
+  switchDelayMs: 450, // hamleden sonra sıra geçmeden önce efektin görüneceği süre (saat durur)
   ai: { valueWeight: 2, centerWeight: 1.5, attackValue: 1, costWeight: 0.35 },
 
   renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
