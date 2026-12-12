@@ -1,6 +1,6 @@
 // Kar sayacı, bilgi satırı, düğmeler, menü ve kazanan ekranı.
 import { CONFIG } from './config.js';
-import { countTiles, isIced } from './rules.js';
+import { countTiles } from './rules.js';
 import { isMuted } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,9 +9,6 @@ const REASONS = {
   tiles: `${CONFIG.winTiles} kareye ulaştı`,
   wipeout: 'rakibin hiç karesi kalmadı',
   time: 'rakibin süresi bitti',
-  locked: 'tahta kilitlendi: kimsenin alacak karesi kalmadı, daha çok karesi var',
-  lockedValue: 'tahta kilitlendi, kare sayısı eşit: toplam kar değeri daha yüksek',
-  draw: 'tahta kilitlendi; kare sayısı ve toplam değer eşit',
 };
 
 const playerColor = (p) => CONFIG.colors.players[p].top;
@@ -49,7 +46,7 @@ export function updateBar(state, { aiThinking }) {
 }
 
 // Alt bilgi satırı: üzerine gelinen karenin fiyatı ya da bu turun geliri
-export function updateInfo(state, hoverAction, { confirmHint = false, notice = '', hover = null } = {}) {
+export function updateInfo(state, hoverAction, { confirmHint = false, notice = '' } = {}) {
   const info = $('info');
   if (notice) {
     info.textContent = notice;
@@ -66,13 +63,10 @@ export function updateInfo(state, hoverAction, { confirmHint = false, notice = '
       const tile = state.board[hoverAction.row * CONFIG.boardSize + hoverAction.col];
       const after = Math.max(CONFIG.minValue, tile.value - CONFIG.meltOnAttack);
       if (after < tile.value) text += ` · kar ezilir: değer ${tile.value} → ${after}`;
-      if (CONFIG.iceAfter > 0 && tile.flips + 1 >= CONFIG.iceAfter) text += ' · buzlanır, kalıcı senin olur';
     }
     if (!enough) text += ' · kar yetmiyor';
     else if (confirmHint) text += ' · onaylamak için tekrar dokun';
     info.textContent = text;
-  } else if (hover && isIced(state.board[hover.row * CONFIG.boardSize + hover.col])) {
-    info.textContent = 'Buzlu kare: artık kimse saldıramaz';
   } else {
     info.textContent = `Bu tur gelir: +${state.lastIncome} kar`;
   }

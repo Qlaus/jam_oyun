@@ -48,16 +48,7 @@ export function canPickStart(state, row, col) {
 export function actionAt(state, row, col) {
   if (state.winner) return null;
   if (row < 0 || col < 0 || row >= N || col >= N) return null;
-  return actionFor(state, state.turn, row, col);
-}
-
-// Buz tutar: saldırıyla iceAfter kez el değiştiren kare buzlanır, artık saldırılamaz
-export function isIced(tile) {
-  return CONFIG.iceAfter > 0 && tile.flips >= CONFIG.iceAfter;
-}
-
-// Belirli bir oyuncu için eylem (sıra kimde olursa olsun); kilitlenme kontrolü de bunu kullanır
-function actionFor(state, me, row, col) {
+  const me = state.turn;
   const tile = state.board[tileIndex(row, col)];
   if (state.phase === 'setup') {
     if (tile.owner !== -1 || !canPickStart(state, row, col)) return null;
@@ -68,7 +59,6 @@ function actionFor(state, me, row, col) {
   const sides = neighbors(row, col).filter(([r, c]) => state.board[tileIndex(r, c)].owner === me).length;
   if (sides === 0) return null;
   const isClaim = tile.owner === -1;
-  if (!isClaim && isIced(tile)) return null;
   const base = tile.value + (isClaim ? CONFIG.claimExtra : CONFIG.attackExtra);
   const discount = (sides - 1) * CONFIG.siegeDiscount;
   const cost = Math.max(CONFIG.minCost, base - discount);
@@ -104,7 +94,6 @@ export function applyAction(state, action) {
   tile.held = 0;
   // Ezilen kar: kavga edilen karenin değeri düşer, aynı karede sonsuz el değiştirme olmaz
   if (a.type === 'start') { state.lastAction = { ...a, player: state.turn }; return true; }
-  if (a.type === 'attack') tile.flips += 1;
   if (a.type === 'attack') tile.value = Math.max(CONFIG.minValue, tile.value - CONFIG.meltOnAttack);
   state.lastAction = { ...a, player: state.turn };
   state.winner = checkWinner(state);
@@ -175,19 +164,5 @@ export function checkWinner(state) {
   for (const p of [0, 1]) {
     if (counts[p] === 0) return { player: 1 - p, reason: 'wipeout' };
   }
-  // Kilitlenme: iki tarafın da alabileceği ya da saldırabileceği kare kalmadı (kar yetmese bile)
-  if (state.phase === 'play' && !hasTargets(state, 0) && !hasTargets(state, 1)) {
-    if (counts[0] !== counts[1]) return { player: counts[0] > counts[1] ? 0 : 1, reason: 'locked' };
-    const values = [totalValue(state, 0), totalValue(state, 1)];
-    if (values[0] !== values[1]) return { player: values[0] > values[1] ? 0 : 1, reason: 'lockedValue' };
-    return { player: -1, reason: 'draw' };
-  }
   return null;
-}
-
-export function hasTargets(state, player) {
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) if (actionFor(state, player, r, c)) return true;
-  }
-  return false;
 }

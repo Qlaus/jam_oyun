@@ -1,7 +1,7 @@
 // Düz kare çizim (ilk sürüm görünümü). config.renderMode = 'flat' ile açılır.
 import { CONFIG } from './config.js';
-import { drawBadge, shade, drawIce } from './sprites.js';
-import { isFrozen, isIced } from './rules.js';
+import { drawBadge, shade } from './sprites.js';
+import { isFrozen } from './rules.js';
 
 const N = CONFIG.boardSize;
 const COLORS = CONFIG.colors;
@@ -38,7 +38,6 @@ export function drawFlat(ctx, state, view, C) {
         ctx.fillRect(x, y, s, s);
         ctx.globalAlpha = 1;
       }
-      drawIce(ctx, [[x, y], [x + s, y], [x + s, y + s], [x, y + s]], x + s / 2, y + s / 2, L.cell / 70, tile.flips, isIced(tile));
       if (C.legal.has(index)) {
         ctx.globalAlpha = isHover ? COLORS.hoverAlpha : COLORS.legalAlpha;
         ctx.fillStyle = COLORS.players[state.turn].top;

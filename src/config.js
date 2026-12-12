@@ -10,7 +10,6 @@ export const CONFIG = {
   baseIncome: 2,     // her tur karelerden bağımsız gelen sabit kar
   incomeRate: 0.5,      // gelir = sahip olunan değerler toplamı × bu oran (aşağı yuvarlanır)
   meltOnAttack: 2,    // ezilen kar: saldırılan karenin değeri bu kadar düşer (en az minValue); döngüyü kırar
-  iceAfter: 3,        // buz tutar: saldırıyla bu kadar el değiştiren kare buzlanır, saldırılamaz (0: kapalı)
   regrowAfter: 2,     // kar yeniden birikir: kare bu kadar tur aynı sahipte kalınca her tur +1, asıl değerine kadar
   minCost: 1,         // indirimle fiyat bunun altına inmez
   frozenFrontier: false, // açıksa rakibe komşu kareler gelir getirmez; simülasyonda Mavi'yi kayırdı (%88)
@@ -25,7 +24,7 @@ export const CONFIG = {
   aiDelayMs: 600,     // yapay zekânın düşünme süresi (kendi saatinden düşer)
   switchDelayMs: 450, // hamleden sonra sıra geçmeden önce efektin görüneceği süre (saat durur)
   // tileWeight: kare sayısının kendisi de değerli (33 kare kazandırır); urgentLead: rakip 33'e bu kadar yaklaşınca saldırı önceliği
-  ai: { valueWeight: 2, centerWeight: 1.5, attackValue: 1, costWeight: 0.35, startRadius: 2, tileWeight: 2, urgentGap: 8, urgentBonus: 6, iceBonus: 2 },
+  ai: { valueWeight: 2, centerWeight: 1.5, attackValue: 1, costWeight: 0.35, startRadius: 2, tileWeight: 2, urgentGap: 8, urgentBonus: 6 },
 
   renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
 
@@ -56,7 +55,5 @@ export const CONFIG = {
     legalAlpha: 0.35,
     hoverAlpha: 0.6,
     frozenAlpha: 0.45,
-    ice: '#BFEAFF',     // buzlu kare cilası
-    iceAlpha: 0.55,
   },
 };
