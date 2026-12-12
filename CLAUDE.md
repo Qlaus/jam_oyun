@@ -4,7 +4,7 @@ Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçi
 
 ## Oyun kuralları
 - Tahta 8x8, her karenin kar değeri 1-5, harita simetrik ve seed'li üretilir.
-- Mavi sol üst, Turuncu sağ alt köşeden başlar; başlangıçta 1 kare ve 5 kar.
+- Başlangıç yeri seçilir: yazı turayı kazanan ilk kareyi seçer; diğeri ona değmeyen (çapraz dahil), aynı satır ve sütunda olmayan bir kare seçer ve ilk hamleyi o yapar (secondPickerMovesFirst; simülasyonda ilk hamle yer seçmekten değerli çıktı: ilk seçen %33-40 kazanıyor, ayar kapalıyken %67-78). Herkes 1 kare ve 5 karla başlar; yer seçerken saat işlemez.
 - Sıra başında gelir = 2 + sahip olunan karelerin değer toplamının yarısı (aşağı yuvarlanır). Harcanmayan kar birikir.
 - Satranç gibi her sırada tek hamle (kare alma ya da saldırı); hamleden sonra sıra kendiliğinden geçer. "Pas geç" ile kar biriktirilir; alınacak kare yoksa sıra kendiliğinden geçer.
 - Boş komşu kareyi alma maliyeti = kare değeri + 1. Rakip komşu karesine saldırı = kare değeri + 3. Fethedilen kare o tur gelir getirmez.

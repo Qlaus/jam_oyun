@@ -50,7 +50,7 @@ export function drawFlat(ctx, state, view, C) {
       ctx.textBaseline = 'middle';
       ctx.fillText(String(tile.value), x + s / 2, y + s / 2);
       const action = C.legal.get(index) || (isHover ? C.hoverAction : null);
-      if (action) drawBadge(ctx, x + s / 2, y + s * 0.16, L.cell / 70, String(action.cost), accent);
+      if (action && action.type !== 'start') drawBadge(ctx, x + s / 2, y + s * 0.16, L.cell / 70, String(action.cost), accent);
     }
   }
 }

@@ -62,7 +62,7 @@ function renderNow() {
     ui.updateBar(state, { aiThinking: isAiTurn() && !state.winner });
     const hoverAction = hover && humanTurn ? actionAt(state, hover.row, hover.col) : null;
     ui.updateInfo(state, hoverAction, { confirmHint: !!touchPick, notice });
-    ui.setPassState(humanTurn && playing);
+    ui.setPassState(humanTurn && playing && state.phase === 'play');
     ui.updateClocks(state, clockRunning());
   } catch (err) {
     showError(err);
@@ -83,7 +83,7 @@ function resize() {
 
 // Satranç saati: sadece oyun sürerken, sıra geçişinde değilken ve rehber kartı kapalıyken işler
 function clockRunning() {
-  return playing && !!state && !state.winner && !switching && !isTutorialShowing() && !document.hidden;
+  return playing && !!state && state.phase === 'play' && !state.winner && !switching && !isTutorialShowing() && !document.hidden;
 }
 
 function tickClock() {
@@ -105,11 +105,9 @@ function checkGameOver() {
   return true;
 }
 
-// Tur başında geliri, sıradaki oyuncunun başlangıç köşesinin üstünde uçan yazıyla göster
+// Tur başında geliri, sıradaki oyuncunun bir karesinin üstünde uçan yazıyla göster
 function announceTurn() {
-  const corner = state.turn === 0 ? 0 : N * N - 1;
-  const anchor = state.board[corner].owner === state.turn
-    ? corner : state.board.findIndex((t) => t.owner === state.turn);
+  const anchor = state.board.findIndex((t) => t.owner === state.turn);
   if (anchor >= 0 && state.lastIncome > 0) {
     addFloater(anchor, `+${state.lastIncome} kar`, CONFIG.colors.players[state.turn].top, now());
   }
@@ -129,7 +127,10 @@ function startGame(mode) {
   playing = true;
   ui.hideOverlays();
   if (!isTutorialDone()) startTutorial(); else stopTutorial();
+  const coin = state.coinWinner;
+  ui.showToast(`Yazı tura: ${state.players[coin].name} kazandı, ilk yeri o seçer`, CONFIG.colors.players[coin].top, 2600);
   announceTurn();
+  if (isAiTurn()) runAi();
 }
 
 function openMenu() {
@@ -147,9 +148,9 @@ function perform(action, byHuman) {
   if (!applyAction(state, action)) return false;
   const index = action.row * N + action.col;
   addCapture([index], CONFIG.colors.players[player].top, now());
-  addFloater(index, `−${action.cost}`, '#EAF4FB', now());
+  if (action.cost > 0) addFloater(index, `−${action.cost}`, '#EAF4FB', now());
   if (action.type === 'attack') sounds.attack(); else sounds.claim();
-  if (byHuman) notifyTutorial('capture');
+  if (byHuman) notifyTutorial(action.type === 'start' ? 'pick' : 'capture');
   if (checkGameOver()) return true;
   if (state.actionsLeft <= 0) scheduleSwitch();
   requestRender();
@@ -180,7 +181,7 @@ function finishTurn() {
     scheduleSwitch();
     return;
   }
-  notifyTutorial('myTurn');
+  if (state.phase === 'play') notifyTutorial('myTurn');
 }
 
 // Yapay zekâ düşünür, tek hamlesini yapar; uygun hamle yoksa pas geçer
@@ -225,7 +226,7 @@ setupInput(canvas, () => ({ state, view }), {
 
 ui.bindControls({
   onPass() {
-    if (!state || !playing || state.winner || isAiTurn() || switching) return;
+    if (!state || !playing || state.phase !== 'play' || state.winner || isAiTurn() || switching) return;
     finishTurn();
   },
   onMute() { toggleMute(); ui.updateMuteButton(); },

@@ -1,6 +1,5 @@
 // Başlangıç durumu ve seed'li harita üretimi. DOM'a dokunmaz.
 import { CONFIG } from './config.js';
-import { startTurn } from './rules.js';
 
 // Seed'li rastgele sayı üreteci (mulberry32): aynı seed, aynı dizi
 export function makeRng(seed) {
@@ -39,19 +38,15 @@ export function generateValues(seed) {
       values[i] = Math.max(minValue, Math.min(maxValue, Math.round(base + noise)));
     }
   }
-  // Başlangıç köşeleri her zaman en düşük değerde
-  values[0] = minValue;
-  values[n * n - 1] = minValue;
   return values;
 }
 
 // Yeni oyun durumu: düz, JSON'a çevrilebilir nesne
 export function createGame(seed = randomSeed(), mode = 'ai') {
-  const n = CONFIG.boardSize;
   const board = generateValues(seed).map((value) => ({ value, owner: -1 }));
-  board[0].owner = 0;
-  board[n * n - 1].owner = 1;
-  const state = {
+  // Yazı tura: kazanan ilk başlangıç karesini seçer (haritadan bağımsız rastgele)
+  const coinWinner = Math.random() < 0.5 ? 0 : 1;
+  return {
     seed,
     mode, // 'ai' ya da 'pvp'
     board,
@@ -60,12 +55,12 @@ export function createGame(seed = randomSeed(), mode = 'ai') {
       snow: CONFIG.startSnow + (i === 1 ? CONFIG.secondPlayerBonus : 0),
       clockMs: CONFIG.clock.startSeconds * 1000, // kalan süre
     })),
-    turn: 0, // sırası gelen oyuncu (0 Mavi, 1 Turuncu)
+    phase: 'setup', // 'setup': başlangıç kareleri seçiliyor, 'play': oyun
+    coinWinner,
+    turn: coinWinner, // sırası gelen oyuncu (0 Mavi, 1 Turuncu)
     round: 1,
     winner: null,
     lastIncome: 0,
-    actionsLeft: 0,
+    actionsLeft: 1,
   };
-  startTurn(state);
-  return state;
 }

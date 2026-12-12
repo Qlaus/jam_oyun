@@ -13,6 +13,7 @@ export const CONFIG = {
   minCost: 1,         // indirimle fiyat bunun altına inmez
   frozenFrontier: false, // açıksa rakibe komşu kareler gelir getirmez; simülasyonda Mavi'yi kayırdı (%88)
   startSnow: 5,
+  secondPickerMovesFirst: true, // yazı turayı kaybeden (ikinci seçen) ilk hamleyi yapar
   secondPlayerBonus: 0, // ikinci oynayana ek başlangıç karı (simülasyonda 0 en dengelisi)
   clock: { startSeconds: 180, incrementSeconds: 2, lowSeconds: 20 }, // satranç saati: 3 dk + hamle başı 2 sn; süresi biten kaybeder
   winTiles: 33,       // 64 karenin yarısından fazlası
@@ -21,7 +22,7 @@ export const CONFIG = {
   playerNames: ['Mavi', 'Turuncu'],
   aiDelayMs: 600,     // yapay zekânın düşünme süresi (kendi saatinden düşer)
   switchDelayMs: 450, // hamleden sonra sıra geçmeden önce efektin görüneceği süre (saat durur)
-  ai: { valueWeight: 2, centerWeight: 1.5, attackValue: 1, costWeight: 0.35 },
+  ai: { valueWeight: 2, centerWeight: 1.5, attackValue: 1, costWeight: 0.35, startRadius: 2 },
 
   renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
 

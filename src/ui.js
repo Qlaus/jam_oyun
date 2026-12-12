@@ -36,7 +36,8 @@ export function updateClocks(state, running) {
 export function updateBar(state, { aiThinking }) {
   const label = $('turn-label');
   const name = state.players[state.turn].name;
-  label.textContent = aiThinking ? `${name} düşünüyor…` : `Sıra: ${name}`;
+  const setup = state.phase === 'setup';
+  label.textContent = aiThinking ? `${name} düşünüyor…` : (setup ? `${name} yer seçiyor` : `Sıra: ${name}`);
   label.style.background = playerColor(state.turn);
   label.style.color = CONFIG.colors.players[state.turn].text;
   $('snow').textContent = state.players[state.turn].snow;
@@ -49,6 +50,8 @@ export function updateInfo(state, hoverAction, { confirmHint = false, notice = '
   const info = $('info');
   if (notice) {
     info.textContent = notice;
+  } else if (state.phase === 'setup') {
+    info.textContent = setupHint(state, hoverAction);
   } else if (hoverAction && state.actionsLeft <= 0) {
     info.textContent = 'Sıra rakibe geçiyor…';
   } else if (hoverAction) {
@@ -67,6 +70,15 @@ export function updateInfo(state, hoverAction, { confirmHint = false, notice = '
   } else {
     info.textContent = `Bu tur gelir: +${state.lastIncome} kar`;
   }
+}
+
+// Kurulumda bilgi satırı: kimin seçtiği ve kural
+function setupHint(state, hoverAction) {
+  const me = state.players[state.turn].name;
+  if (hoverAction) return `Başlangıç karesi: değeri ${state.board[hoverAction.row * CONFIG.boardSize + hoverAction.col].value}`;
+  const first = state.turn === state.coinWinner;
+  if (first) return `Yazı turayı ${me} kazandı: ilk başlangıç karesini seçiyor`;
+  return `${me}: rakibe değmeyen, aynı satır ve sütunda olmayan bir kare seç; ilk hamle senin`;
 }
 
 // Kar yetmeyince bilgi satırı kısa bir sallanır
@@ -117,6 +129,16 @@ export function showWinner(state, onRestart, onMenu) {
   panel.hidden = false;
   $('restart').onclick = () => { panel.hidden = true; onRestart(); };
   $('to-menu').onclick = () => { panel.hidden = true; onMenu(); };
+}
+
+let toastTimer = 0;
+export function showToast(text, color, ms) {
+  const el = $('toast');
+  el.textContent = text;
+  el.style.borderColor = color;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
 
 export function hideOverlays() {

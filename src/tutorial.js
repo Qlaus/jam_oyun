@@ -1,11 +1,16 @@
 // İlk oyun rehberi: oyundaki olaylara göre ilerleyen üç kısa adım.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-v4'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
+const STORAGE_KEY = 'kartopu-tutorial-v5'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
   {
-    text: 'Sol üstteki mavi kare senin. Parlayan karelerden birine tıkla: etiketteki sayı karenin fiyatı (kar).',
+    text: 'Önce yer seçimi: yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk hamleyi o yapar. Merkez değerli ama kavga orada olur.',
+    advanceOn: 'pick',
+  },
+  {
+    waitFor: 'myTurn',
+    text: 'Şimdi kare al: parlayan karelerden birine tıkla, etiketteki sayı karenin fiyatı (kar).',
     advanceOn: 'capture',
   },
   {
@@ -68,7 +73,7 @@ export function stopTutorial() {
   render();
 }
 
-// Oyundan gelen olaylar: 'capture', 'myTurn'
+// Oyundan gelen olaylar: 'pick', 'capture', 'myTurn'
 export function notifyTutorial(event) {
   const s = STEPS[step];
   if (!s) return;

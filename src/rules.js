@@ -35,12 +35,25 @@ export function income(state, player) {
   return CONFIG.baseIncome + Math.floor(total * CONFIG.incomeRate);
 }
 
+// Kurulum: ikinci başlangıç karesi ilkine değemez (çapraz dahil), aynı satır ya da sütunda olamaz
+export function canPickStart(state, row, col) {
+  const first = state.board.findIndex((t) => t.owner !== -1);
+  if (first < 0) return true;
+  const r = Math.floor(first / N);
+  const c = first % N;
+  return r !== row && c !== col && (Math.abs(r - row) > 1 || Math.abs(c - col) > 1);
+}
+
 // Bir kare için sıradaki oyuncunun yapabileceği eylem (kar ya da hamle hakkı yetmese bile)
 export function actionAt(state, row, col) {
   if (state.winner) return null;
   if (row < 0 || col < 0 || row >= N || col >= N) return null;
   const me = state.turn;
   const tile = state.board[tileIndex(row, col)];
+  if (state.phase === 'setup') {
+    if (tile.owner !== -1 || !canPickStart(state, row, col)) return null;
+    return { type: 'start', row, col, cost: 0, discount: 0 };
+  }
   if (tile.owner === me) return null;
   // Kuşatma: kaç yandan komşu olduğumuz; en az bir komşuluk şart
   const sides = neighbors(row, col).filter(([r, c]) => state.board[tileIndex(r, c)].owner === me).length;
@@ -79,6 +92,7 @@ export function applyAction(state, action) {
   const tile = state.board[tileIndex(a.row, a.col)];
   tile.owner = state.turn;
   // Ezilen kar: kavga edilen karenin değeri düşer, aynı karede sonsuz el değiştirme olmaz
+  if (a.type === 'start') { state.lastAction = { ...a, player: state.turn }; return true; }
   if (a.type === 'attack') tile.value = Math.max(CONFIG.minValue, tile.value - CONFIG.meltOnAttack);
   state.lastAction = { ...a, player: state.turn };
   state.winner = checkWinner(state);
@@ -103,12 +117,27 @@ export function spendTime(state, ms) {
 // Sırayı rakibe geçirir; oynayan oyuncunun saatine ek süre eklenir
 export function endTurn(state) {
   if (state.winner) return;
+  if (state.phase === 'setup') { endSetupTurn(state); return; }
   state.players[state.turn].clockMs += CONFIG.clock.incrementSeconds * 1000;
   state.turn = 1 - state.turn;
   if (state.turn === 0) state.round += 1;
   state.lastAction = null;
   state.winner = checkWinner(state);
   if (!state.winner) startTurn(state);
+}
+
+// Kurulum sırası: ilk seçimden sonra sıra rakibe geçer; iki kare seçilince oyun başlar
+function endSetupTurn(state) {
+  state.lastAction = null;
+  if (countTiles(state, 0) + countTiles(state, 1) < 2) {
+    state.turn = 1 - state.turn;
+    state.actionsLeft = 1;
+    return;
+  }
+  state.phase = 'play';
+  // Şu an sıra ikinci seçende; ayara göre ilk hamleyi o ya da ilk seçen yapar
+  if (!CONFIG.secondPickerMovesFirst) state.turn = 1 - state.turn;
+  startTurn(state);
 }
 
 // Kazananı bulur (süre bitimi spendTime'da): { player: 0|1|-1 (berabere), reason } ya da null

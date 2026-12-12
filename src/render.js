@@ -133,6 +133,7 @@ function drawIso(ctx, state, view, C) {
   // Fiyat etiketleri en üstte: yasal kareler ve üzerine gelinen kare (kar yetmese de)
   const badgeAt = (index, action) => {
     const p = centers[index];
+    if (action.type === 'start') return; // başlangıç seçimi bedava, etiket yok
     drawBadge(ctx, p.cx, p.cy - L.th * 0.62, L.s, String(action.cost), badgeColor(state, action));
   };
   C.legal.forEach((a, index) => badgeAt(index, a));
