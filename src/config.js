@@ -9,6 +9,7 @@ export const CONFIG = {
   siegeDiscount: 1,   // kuşatma: ilk komşudan sonraki her komşu karen fiyatı bu kadar düşürür
   baseIncome: 2,     // her tur karelerden bağımsız gelen sabit kar
   incomeRate: 0.5,      // gelir = sahip olunan değerler toplamı × bu oran (aşağı yuvarlanır)
+  meltOnAttack: 2,    // ezilen kar: saldırılan karenin değeri bu kadar düşer (en az minValue); döngüyü kırar
   minCost: 1,         // indirimle fiyat bunun altına inmez
   frozenFrontier: false, // açıksa rakibe komşu kareler gelir getirmez; simülasyonda Mavi'yi kayırdı (%88)
   startSnow: 5,

@@ -76,7 +76,10 @@ export function applyAction(state, action) {
   if (!canPerform(state, a)) return false;
   state.players[state.turn].snow -= a.cost;
   state.actionsLeft -= 1;
-  state.board[tileIndex(a.row, a.col)].owner = state.turn;
+  const tile = state.board[tileIndex(a.row, a.col)];
+  tile.owner = state.turn;
+  // Ezilen kar: kavga edilen karenin değeri düşer, aynı karede sonsuz el değiştirme olmaz
+  if (a.type === 'attack') tile.value = Math.max(CONFIG.minValue, tile.value - CONFIG.meltOnAttack);
   state.lastAction = { ...a, player: state.turn };
   state.winner = checkWinner(state);
   return true;

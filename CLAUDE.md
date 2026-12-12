@@ -9,6 +9,7 @@ Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçi
 - Her tur en fazla 2 hamle (kare alma ya da saldırı).
 - Boş komşu kareyi alma maliyeti = kare değeri + 1. Rakip komşu karesine saldırı = kare değeri + 3. Fethedilen kare o tur gelir getirmez.
 - Kuşatma: hedefe ilk komşuluktan sonraki her komşu kare fiyatı 1 düşürür (en az 1).
+- Ezilen kar: saldırıyla alınan karenin değeri 2 düşer (en az 1). Aynı karenin sonsuz el değiştirmesini önler.
 - Ayar (varsayılan kapalı): donmuş sınır, rakibe komşu kareler gelir getirmez.
 - Kazanma: 33+ kare, ya da rakibin karesi kalmaması, ya da 20. turdan sonra en çok kare (eşitlikte toplam değer).
 - Denge simülasyonla ayarlandı; bir sayıyı değiştirirsen yapay zekâya karşı yapay zekâ simülasyonuyla yeniden ölç.

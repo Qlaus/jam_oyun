@@ -41,6 +41,11 @@ export function updateInfo(state, hoverAction, { confirmHint = false } = {}) {
     const enough = hoverAction.cost <= state.players[state.turn].snow;
     let text = `${verb}: ${hoverAction.cost} kar`;
     if (hoverAction.discount > 0) text += ` (kuşatma −${hoverAction.discount})`;
+    if (hoverAction.type === 'attack') {
+      const tile = state.board[hoverAction.row * CONFIG.boardSize + hoverAction.col];
+      const after = Math.max(CONFIG.minValue, tile.value - CONFIG.meltOnAttack);
+      if (after < tile.value) text += ` · kar ezilir: değer ${tile.value} → ${after}`;
+    }
     if (!enough) text += ' · kar yetmiyor';
     else if (confirmHint) text += ' · onaylamak için tekrar dokun';
     info.textContent = text;

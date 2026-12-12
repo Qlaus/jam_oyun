@@ -1,6 +1,6 @@
 // İlk oyun rehberi: oyundaki olaylara göre ilerleyen üç kısa adım.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-v2'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
+const STORAGE_KEY = 'kartopu-tutorial-v3'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
@@ -14,7 +14,7 @@ const STEPS = [
   },
   {
     waitFor: 'myTurn',
-    text: 'Tur başında 2 kar + karelerinin değerinin yarısı kadar kar geldi; harcamadığın kar birikir. Biriktirip rakibin karesine saldırabilirsin. 20 tur sonunda en çok karesi olan kazanır!',
+    text: 'Tur başında 2 kar + karelerinin değerinin yarısı kadar kar geldi; harcamadığın kar birikir. Biriktirip rakibin karesine saldırabilirsin; kavgada kar ezilir, karenin değeri 2 düşer. 20 tur sonunda en çok karesi olan kazanır!',
     button: 'Başlayalım',
   },
 ];
