@@ -58,10 +58,38 @@ export function actionAt(state, row, col) {
   const sides = neighbors(row, col).filter(([r, c]) => state.board[tileIndex(r, c)].owner === me).length;
   if (sides === 0) return null;
   const isClaim = tile.owner === -1;
+  if (!isClaim && tile.shield) return null; // taze kar kalkanı
   const base = tile.value + (isClaim ? CONFIG.claimExtra : CONFIG.attackExtra);
   const discount = (sides - 1) * CONFIG.siegeDiscount;
   const cost = Math.max(CONFIG.minCost, base - discount);
   return { type: isClaim ? 'claim' : 'attack', row, col, cost, discount };
+}
+
+// Kar yuvarla: kendi karenden komşu kendi karene karı taşır (kaynakta 1 kalır, hedef en fazla rollCap)
+export function rollAt(state, fromRow, fromCol, row, col) {
+  if (!CONFIG.rollEnabled || state.winner || state.phase !== 'play') return null;
+  if (Math.abs(fromRow - row) + Math.abs(fromCol - col) !== 1) return null;
+  if (row < 0 || col < 0 || row >= N || col >= N) return null;
+  const from = state.board[tileIndex(fromRow, fromCol)];
+  const to = state.board[tileIndex(row, col)];
+  if (from.owner !== state.turn || to.owner !== state.turn) return null;
+  const amount = Math.min(from.value - CONFIG.minValue, CONFIG.rollCap - to.value);
+  if (amount <= 0) return null;
+  return { type: 'roll', fromRow, fromCol, row, col, amount, cost: 0, discount: 0 };
+}
+
+function applyRoll(state, a) {
+  const from = state.board[tileIndex(a.fromRow, a.fromCol)];
+  const to = state.board[tileIndex(a.row, a.col)];
+  // Asıl değer de taşınır: boşalan kare kendiliğinden yeniden dolmaz, kar yoktan var olmaz
+  const baseMove = Math.min(a.amount, from.base - CONFIG.minValue);
+  from.value -= a.amount;
+  to.value += a.amount;
+  from.base -= baseMove;
+  to.base = Math.min(CONFIG.rollCap, to.base + baseMove);
+  state.actionsLeft -= 1;
+  state.lastAction = { ...a, player: state.turn };
+  return true;
 }
 
 // Eylem şu an yapılabilir mi: hamle hakkı ve kar yetiyor mu
@@ -77,6 +105,11 @@ export function getLegalActions(state) {
     for (let c = 0; c < N; c++) {
       const a = actionAt(state, r, c);
       if (canPerform(state, a)) actions.push(a);
+      if (!CONFIG.rollEnabled) continue;
+      for (const [r2, c2] of neighbors(r, c)) {
+        const roll = rollAt(state, r, c, r2, c2);
+        if (canPerform(state, roll)) actions.push(roll);
+      }
     }
   }
   return actions;
@@ -84,6 +117,10 @@ export function getLegalActions(state) {
 
 // Eylemi uygular; yasal değilse hiçbir şey değiştirmeden false döner
 export function applyAction(state, action) {
+  if (action.type === 'roll') {
+    const roll = rollAt(state, action.fromRow, action.fromCol, action.row, action.col);
+    return canPerform(state, roll) ? applyRoll(state, roll) : false;
+  }
   const a = actionAt(state, action.row, action.col);
   if (!canPerform(state, a)) return false;
   state.players[state.turn].snow -= a.cost;
@@ -93,6 +130,7 @@ export function applyAction(state, action) {
   tile.held = 0;
   // Ezilen kar: kavga edilen karenin değeri düşer, aynı karede sonsuz el değiştirme olmaz
   if (a.type === 'start') { state.lastAction = { ...a, player: state.turn }; return true; }
+  tile.shield = a.type === 'attack' && CONFIG.freshShield;
   if (a.type === 'attack') tile.value = Math.max(CONFIG.minValue, tile.value - CONFIG.meltOnAttack);
   state.lastAction = { ...a, player: state.turn };
   state.winner = checkWinner(state);
@@ -106,6 +144,7 @@ export function regrow(state) {
   state.board.forEach((tile, i) => {
     if (tile.owner !== state.turn) return;
     tile.held += 1;
+    tile.shield = false; // kalkan sahibinin sırası gelince kalkar
     if (tile.held >= CONFIG.regrowAfter && tile.value < tile.base) { tile.value += 1; grown.push(i); }
   });
   state.lastGrown = grown;

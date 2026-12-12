@@ -13,6 +13,9 @@ export const CONFIG = {
   tileIncome: 0.2,    // sahip olunan her kare başına gelir, aşağı yuvarlanır (5 kare = +1)
   meltOnAttack: 2,    // ezilen kar: saldırılan karenin değeri bu kadar düşer (en az minValue); döngüyü kırar
   regrowAfter: 2,     // kar yeniden birikir: kare bu kadar tur aynı sahipte kalınca her tur +1, asıl değerine kadar
+  freshShield: false, // taze kar kalkanı: saldırıyla alınan kareye rakip sonraki turunda saldıramaz
+  rollEnabled: false, // kar yuvarla: kendi karesinden komşu kendi karesine kar taşıma (1 hamle)
+  rollCap: 8,         // yuvarlanan karla bir karenin değeri en fazla
   minCost: 1,         // indirimle fiyat bunun altına inmez
   frozenFrontier: false, // açıksa rakibe komşu kareler gelir getirmez; simülasyonda Mavi'yi kayırdı (%88)
   startSnow: 5,
@@ -26,7 +29,7 @@ export const CONFIG = {
   aiDelayMs: 600,     // yapay zekânın düşünme süresi (kendi saatinden düşer)
   switchDelayMs: 450, // hamleden sonra sıra geçmeden önce efektin görüneceği süre (saat durur)
   // tileWeight: kare sayısının kendisi de değerli (33 kare kazandırır); urgentLead: rakip 33'e bu kadar yaklaşınca saldırı önceliği
-  ai: { valueWeight: 0, centerWeight: 1.5, attackValue: 1, costWeight: 1, startRadius: 2, tileWeight: 4, urgentGap: 16, urgentBonus: 6 },
+  ai: { valueWeight: 0, centerWeight: 1.5, attackValue: 1, costWeight: 1, startRadius: 2, tileWeight: 4, urgentGap: 16, urgentBonus: 6, rollWeight: 1.5 },
 
   renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
 
