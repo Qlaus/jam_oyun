@@ -66,6 +66,18 @@ function snowflake(ctx, x, y, r, color) {
   ctx.stroke();
 }
 
+// Yuvarlak köşeli dikdörtgen yolu (eski tarayıcılarda ctx.roundRect yok)
+function roundedRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
 // Fiyat etiketi: koyu hap içinde "3 ❄"
 export function drawBadge(ctx, x, y, s, text, accent) {
   const fontSize = Math.max(10, 12 * s);
@@ -75,8 +87,7 @@ export function drawBadge(ctx, x, y, s, text, accent) {
   const w = textW + flake * 2 + fontSize * 0.9;
   const h = fontSize * 1.5;
   ctx.fillStyle = 'rgba(15, 27, 51, 0.88)';
-  ctx.beginPath();
-  ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+  roundedRect(ctx, x - w / 2, y - h / 2, w, h, h / 2);
   ctx.fill();
   ctx.fillStyle = accent;
   ctx.textAlign = 'left';

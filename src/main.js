@@ -40,6 +40,14 @@ function requestRender() {
 
 function renderNow(now) {
   if (!state) return;
+  try {
+    paint(now);
+  } catch (err) {
+    showError(err);
+  }
+}
+
+function paint(now) {
   const humanTurn = !isAiTurn() && !state.winner;
   view.now = now;
   view.hover = hover;
@@ -49,6 +57,17 @@ function renderNow(now) {
   ui.updateInfo(state, hover && humanTurn ? actionAt(state, hover.row, hover.col) : null);
   ui.setEndTurnEnabled(humanTurn);
 }
+
+// Beklenmeyen hata: oyunu durdurmadan ekranın altında kısa bir mesaj göster
+function showError(err) {
+  console.error(err);
+  const box = document.getElementById('error');
+  if (!box) return;
+  box.textContent = `Hata: ${err && err.message ? err.message : err}`;
+  box.hidden = false;
+}
+window.addEventListener('error', (e) => showError(e.error || e.message));
+window.addEventListener('unhandledrejection', (e) => showError(e.reason));
 
 // Canvas'ı kapsayıcıya ve devicePixelRatio'ya göre boyutlandırır (bulanıklığı önler)
 function resize() {
@@ -178,6 +197,7 @@ ui.bindControls({
 });
 
 window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentElement);
 
 installDebug({
   getState: () => state,
@@ -190,5 +210,5 @@ installDebug({
 
 // Arka planda bir tahta görünsün diye menünün arkasına örnek oyun kur
 state = createGame(randomSeed(), 'pvp', difficulty);
-resize();
 openMenu();
+resize();

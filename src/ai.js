@@ -64,7 +64,7 @@ function chooseNormal(state) {
   let best = null;
   let bestGain = CONFIG.ai.normal.minGain;
   for (const action of getLegalActions(state)) {
-    const trial = structuredClone(state);
+    const trial = JSON.parse(JSON.stringify(state)); // durum düz nesne, her tarayıcıda çalışır
     if (!applyAction(trial, action)) continue;
     const gain = evaluate(trial, me) - base;
     if (gain > bestGain) { best = action; bestGain = gain; }
