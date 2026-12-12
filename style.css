@@ -1,0 +1,112 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0F1B33;
+  color: #EAF4FB;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+#bar, #controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+
+#bar { border-bottom: 1px solid rgba(234, 244, 251, 0.08); }
+#controls { border-top: 1px solid rgba(234, 244, 251, 0.08); justify-content: space-between; }
+
+.sep { opacity: 0.3; }
+
+.pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+
+.score { display: inline-flex; align-items: center; gap: 6px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.dot.blue { background: #3B6FB6; }
+.dot.orange { background: #F59A3C; margin-left: 6px; }
+
+#stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+#board {
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+#info { opacity: 0.75; font-size: 15px; min-height: 1em; }
+
+.btn {
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 2px solid #A3C2D6;
+  background: transparent;
+  color: #EAF4FB;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.btn.primary { background: #F59A3C; border-color: #F59A3C; color: #0F1B33; }
+.btn:hover:not(:disabled) { filter: brightness(1.1); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 27, 51, 0.82);
+  padding: 16px;
+}
+
+.overlay.hidden { display: none; }
+
+.panel {
+  background: #16264A;
+  border-radius: 16px;
+  padding: 28px 32px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.panel h1 { margin: 0 0 6px; font-size: 40px; letter-spacing: 0.5px; }
+.tagline { margin: 0 0 18px; color: #A3C2D6; font-size: 18px; }
+
+.rules {
+  text-align: left;
+  margin: 0 0 22px;
+  padding-left: 20px;
+  line-height: 1.5;
+  color: #C5DCEB;
+}
+
+.buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }

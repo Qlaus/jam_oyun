@@ -1,0 +1,43 @@
+// Oyunun tüm sayıları ve renkleri burada durur; denge ayarı tek yerden yapılır.
+export const CONFIG = {
+  boardSize: 8,
+  minValue: 1,
+  maxValue: 5,
+  claimExtra: 1,      // boş kare alma: değer + 1
+  attackExtra: 3,     // rakip karesine saldırı: değer + 3
+  startSnow: 3,
+  secondPlayerBonus: 1, // ikinci oynayana ilk hamle avantajını dengelemek için ek kar
+  roundLimit: 30,
+  winTiles: 33,       // 64 karenin yarısından fazlası
+  valueNoise: 1,      // harita üretiminde değere eklenen ± rastgelelik
+
+  playerNames: ['Mavi', 'Turuncu'],
+  aiDelayMs: 400,
+  ai: { valueWeight: 2, centerWeight: 1.5, attackBonus: 1.15 },
+
+  renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
+
+  iso: {
+    tileW: 96,
+    tileH: 48,
+    heightPerValue: 8,
+    hoverLift: 6,
+    jitter: 2,        // düşük poligon dokusu için köşe kayması (piksel)
+    faceShade: 0.04,  // üst yüz üçgenlerinin ton farkı
+    margin: 16,
+    maxScale: 1.4,
+  },
+  flat: { gap: 3, margin: 16 },
+
+  colors: {
+    background: '#0F1B33',
+    boardShadow: '#0A1326',
+    neutral: { top: '#EAF4FB', left: '#C5DCEB', right: '#A3C2D6', text: '#2F5A96' },
+    players: [
+      { top: '#3B6FB6', left: '#2F5A96', right: '#234577', text: '#EAF4FB' },
+      { top: '#F59A3C', left: '#D97F26', right: '#B8661A', text: '#0F1B33' },
+    ],
+    legalAlpha: 0.35,
+    hoverAlpha: 0.6,
+  },
+};
