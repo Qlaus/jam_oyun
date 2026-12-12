@@ -1,7 +1,9 @@
 // İzometrik düşük poligon çizim. Durumu sadece okur, değiştirmez.
 import { CONFIG } from './config.js';
-import { getLegalActions } from './rules.js';
-import { drawFlat, pickFlat } from './render2d.js';
+import { getLegalActions, actionAt } from './rules.js';
+import { riseAmount, activeParticles, activeFloaters } from './effects.js';
+import { fillPoly, shade, drawBadge, drawParticle, drawFloater } from './sprites.js';
+import { drawFlat, pickFlat, flatCenter } from './render2d.js';
 
 const N = CONFIG.boardSize;
 const ISO = CONFIG.iso;
@@ -9,7 +11,7 @@ const COLORS = CONFIG.colors;
 
 // Tahtayı verilen alana sığdıran ölçek ve orijin
 export function isoLayout(width, height) {
-  const maxH = CONFIG.maxValue * ISO.heightPerValue + ISO.hoverLift;
+  const maxH = CONFIG.maxValue * ISO.heightPerValue + ISO.hoverLift + 20; // +20: etiketler için pay
   const natW = N * ISO.tileW;
   const natH = N * ISO.tileH + maxH;
   const s = Math.max(0.1, Math.min(
@@ -29,85 +31,84 @@ function hash(seed, row, col, k) {
   return ((h >>> 0) / 4294967295) * 2 - 1;
 }
 
-// Rengi aydınlatır (amount > 0) ya da koyulaştırır (amount < 0)
-function shade(hex, amount) {
-  const n = parseInt(hex.slice(1), 16);
-  const f = (v) => Math.round(amount >= 0 ? v + (255 - v) * amount : v * (1 + amount));
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+const isHovered = (view, row, col) => !!view.hover && view.hover.row === row && view.hover.col === col;
+
+// Karenin yüksekliği: değer + fare üstündeyse kalkma + alınma animasyonu
+function tileHeight(L, state, row, col, view) {
+  const index = row * N + col;
+  const lift = isHovered(view, row, col) ? ISO.hoverLift : 0;
+  const rise = riseAmount(index, view.now) * CONFIG.effects.riseHeight;
+  return (state.board[index].value * ISO.heightPerValue + lift + rise) * L.s;
 }
 
 // Bir karenin prizma köşeleri (ekran koordinatı)
-function prism(L, state, row, col, lifted) {
-  const tile = state.board[row * N + col];
-  const h = (tile.value * ISO.heightPerValue + (lifted ? ISO.hoverLift : 0)) * L.s;
+function prism(L, state, row, col, view) {
+  const h = tileHeight(L, state, row, col, view);
   const x = L.ox + ((col - row) * L.tw) / 2;
   const y = L.oy + ((col + row) * L.th) / 2;
   const j = (k) => hash(state.seed, row, col, k) * ISO.jitter * L.s;
+  const top = [x + j(0), y - h + j(1)];
+  const right = [x + L.tw / 2 + j(2), y + L.th / 2 - h + j(3)];
+  const bottom = [x + j(4), y + L.th - h + j(5)];
+  const left = [x - L.tw / 2 + j(6), y + L.th / 2 - h + j(7)];
   return {
-    tile, x, y, h,
-    top: [x + j(0), y - h + j(1)],
-    right: [x + L.tw / 2 + j(2), y + L.th / 2 - h + j(3)],
-    bottom: [x + j(4), y + L.th - h + j(5)],
-    left: [x - L.tw / 2 + j(6), y + L.th / 2 - h + j(7)],
+    top, right, bottom, left,
+    cx: (top[0] + right[0] + bottom[0] + left[0]) / 4,
+    cy: (top[1] + right[1] + bottom[1] + left[1]) / 4,
     gRight: [x + L.tw / 2, y + L.th / 2],
     gBottom: [x, y + L.th],
     gLeft: [x - L.tw / 2, y + L.th / 2],
   };
 }
 
-function fillPoly(ctx, points, color) {
-  ctx.beginPath();
-  ctx.moveTo(points[0][0], points[0][1]);
-  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
+// Çizimde gereken türetilmiş bilgiler: yasal eylemler ve üzerine gelinen eylem
+function buildContext(state, view) {
+  const legal = new Map();
+  let hoverAction = null;
+  if (view.showLegal && !state.winner) {
+    for (const a of getLegalActions(state)) legal.set(a.row * N + a.col, a);
+    if (view.hover) hoverAction = actionAt(state, view.hover.row, view.hover.col);
+  }
+  return { legal, hoverAction };
 }
 
-function paletteFor(owner) {
-  return owner === -1 ? COLORS.neutral : COLORS.players[owner];
+// Etiket rengi: kar yetiyorsa sıradaki oyuncunun açık tonu, yetmiyorsa soluk
+export function badgeColor(state, action) {
+  const affordable = action.cost <= state.players[state.turn].snow;
+  return affordable ? shade(COLORS.players[state.turn].top, 0.4) : '#7F98AD';
 }
 
-function drawTile(ctx, L, state, row, col, view, legal) {
-  const isHover = view.hover && view.hover.row === row && view.hover.col === col;
-  const action = legal.get(row * N + col);
-  const p = prism(L, state, row, col, isHover);
-  const pal = paletteFor(p.tile.owner);
+function drawTile(ctx, L, state, row, col, view, C) {
+  const index = row * N + col;
+  const tile = state.board[index];
+  const isHover = isHovered(view, row, col);
+  const legal = C.legal.has(index);
+  const p = prism(L, state, row, col, view);
+  const pal = tile.owner === -1 ? COLORS.neutral : COLORS.players[tile.owner];
+  const topFace = [p.top, p.right, p.bottom, p.left];
   // Yan yüzler: sol orta ton, sağ koyu ton
   fillPoly(ctx, [p.left, p.bottom, p.gBottom, p.gLeft], pal.left);
   fillPoly(ctx, [p.bottom, p.right, p.gRight, p.gBottom], pal.right);
   // Üst yüz: iki üçgen, biri biraz açık biri biraz koyu (düşük poligon hissi)
-  fillPoly(ctx, [p.top, p.right, p.bottom, p.left], pal.top);
+  fillPoly(ctx, topFace, pal.top);
   fillPoly(ctx, [p.top, p.bottom, p.left], shade(pal.top, ISO.faceShade));
   fillPoly(ctx, [p.top, p.right, p.bottom], shade(pal.top, -ISO.faceShade));
   // Yasal hamle vurgusu: sıradaki oyuncunun rengiyle hafif boya
-  if (action) {
+  if (legal) {
     ctx.globalAlpha = isHover ? COLORS.hoverAlpha : COLORS.legalAlpha;
-    fillPoly(ctx, [p.top, p.right, p.bottom, p.left], COLORS.players[state.turn].top);
+    fillPoly(ctx, topFace, COLORS.players[state.turn].top);
     ctx.globalAlpha = 1;
   }
-  // Kar değeri üst yüzün ortasında
-  const cx = (p.top[0] + p.right[0] + p.bottom[0] + p.left[0]) / 4;
-  const cy = (p.top[1] + p.right[1] + p.bottom[1] + p.left[1]) / 4;
-  ctx.fillStyle = action && p.tile.owner === -1 ? COLORS.players[state.turn].left : pal.text;
+  ctx.fillStyle = legal && tile.owner === -1 ? COLORS.players[state.turn].left : pal.text;
   ctx.font = `bold ${Math.round(16 * L.s)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(p.tile.value), cx, cy);
+  ctx.fillText(String(tile.value), p.cx, p.cy);
+  return p;
 }
 
-// Yasal eylemleri kare indeksine göre eşler (vurgu için)
-function legalMap(state, view) {
-  const map = new Map();
-  if (!view.showLegal || state.winner) return map;
-  for (const a of getLegalActions(state)) map.set(a.row * N + a.col, a);
-  return map;
-}
-
-function drawIso(ctx, state, view) {
+function drawIso(ctx, state, view, C) {
   const L = isoLayout(view.width, view.height);
-  const legal = legalMap(state, view);
-  // Tahtanın altına koyu bir gölge elması
   const pad = 6 * L.s;
   fillPoly(ctx, [
     [L.ox, L.oy - pad],
@@ -115,12 +116,32 @@ function drawIso(ctx, state, view) {
     [L.ox, L.oy + N * L.th + pad],
     [L.ox - (N * L.tw) / 2 - pad * 2, L.oy + (N * L.th) / 2],
   ], COLORS.boardShadow);
+  const centers = new Array(N * N);
   // Arkadan öne: row + col artan
   for (let sum = 0; sum <= 2 * (N - 1); sum++) {
     for (let row = 0; row < N; row++) {
       const col = sum - row;
-      if (col >= 0 && col < N) drawTile(ctx, L, state, row, col, view, legal);
+      if (col >= 0 && col < N) centers[row * N + col] = drawTile(ctx, L, state, row, col, view, C);
     }
+  }
+  // Fiyat etiketleri en üstte: yasal kareler ve üzerine gelinen kare (kar yetmese de)
+  const badgeAt = (index, action) => {
+    const p = centers[index];
+    drawBadge(ctx, p.cx, p.cy - L.th * 0.62, L.s, String(action.cost), badgeColor(state, action));
+  };
+  C.legal.forEach((a, index) => badgeAt(index, a));
+  if (C.hoverAction) badgeAt(C.hoverAction.row * N + C.hoverAction.col, C.hoverAction);
+  drawEffects(ctx, view, L.s, (i) => [centers[i].cx, centers[i].cy]);
+}
+
+function drawEffects(ctx, view, s, centerOf) {
+  for (const p of activeParticles(view.now)) {
+    const [x, y] = centerOf(p.index);
+    drawParticle(ctx, x, y, s, p);
+  }
+  for (const f of activeFloaters(view.now)) {
+    const [x, y] = centerOf(f.index);
+    drawFloater(ctx, x, y, s, f);
   }
 }
 
@@ -146,9 +167,7 @@ function pickIso(x, y, state, view) {
     for (let row = 0; row < N; row++) {
       const col = sum - row;
       if (col < 0 || col >= N) continue;
-      const lifted = view.hover && view.hover.row === row && view.hover.col === col;
-      const tile = state.board[row * N + col];
-      const h = (tile.value * ISO.heightPerValue + (lifted ? ISO.hoverLift : 0)) * L.s;
+      const h = tileHeight(L, state, row, col, view);
       const px = L.ox + ((col - row) * L.tw) / 2;
       const py = L.oy + ((col + row) * L.th) / 2;
       const outline = [
@@ -165,8 +184,13 @@ function pickIso(x, y, state, view) {
 export function draw(ctx, state, view) {
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(0, 0, view.width, view.height);
-  if (CONFIG.renderMode === 'flat') drawFlat(ctx, state, view, legalMap(state, view));
-  else drawIso(ctx, state, view);
+  const C = buildContext(state, view);
+  if (CONFIG.renderMode === 'flat') {
+    drawFlat(ctx, state, view, C);
+    drawEffects(ctx, view, 1, (i) => flatCenter(view, i));
+  } else {
+    drawIso(ctx, state, view, C);
+  }
 }
 
 export function pick(x, y, state, view) {

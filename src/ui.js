@@ -1,6 +1,7 @@
-// Üst çubuk, tur düğmesi, menü ve kazanan ekranı.
+// Kar sayacı, bilgi satırı, düğmeler, menü ve kazanan ekranı.
 import { CONFIG } from './config.js';
 import { countTiles } from './rules.js';
+import { isMuted } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -12,17 +13,15 @@ const REASONS = {
   draw: 'kare sayısı ve toplam değer eşit',
 };
 
-function playerColor(p) {
-  return CONFIG.colors.players[p].top;
-}
+const playerColor = (p) => CONFIG.colors.players[p].top;
 
 // Üst çubuk: sıra, kar, tur, kare sayıları
 export function updateBar(state, { aiThinking }) {
-  const turnLabel = $('turn-label');
+  const label = $('turn-label');
   const name = state.players[state.turn].name;
-  turnLabel.textContent = aiThinking ? `${name} düşünüyor…` : `Sıra: ${name}`;
-  turnLabel.style.background = playerColor(state.turn);
-  turnLabel.style.color = CONFIG.colors.players[state.turn].text;
+  label.textContent = aiThinking ? `${name} düşünüyor…` : `Sıra: ${name}`;
+  label.style.background = playerColor(state.turn);
+  label.style.color = CONFIG.colors.players[state.turn].text;
   $('snow').textContent = state.players[state.turn].snow;
   $('round').textContent = Math.min(state.round, CONFIG.roundLimit);
   $('round-limit').textContent = CONFIG.roundLimit;
@@ -30,33 +29,51 @@ export function updateBar(state, { aiThinking }) {
   $('tiles-1').textContent = countTiles(state, 1);
 }
 
-// Alt bilgi satırı: üzerine gelinen karenin maliyeti ya da son gelir
-export function updateInfo(state, hoverAction) {
+// Alt bilgi satırı: üzerine gelinen karenin fiyatı ya da bu turun geliri
+export function updateInfo(state, hoverAction, { confirmHint = false } = {}) {
   const info = $('info');
   if (hoverAction) {
-    const verb = hoverAction.type === 'claim' ? 'Al' : 'Saldır';
-    const snow = state.players[state.turn].snow;
-    const enough = hoverAction.cost <= snow;
-    info.textContent = `${verb}: ${hoverAction.cost} kar${enough ? '' : ' (yetmiyor)'}`;
+    const verb = hoverAction.type === 'claim' ? 'Boş kareyi al' : 'Rakibe saldır';
+    const enough = hoverAction.cost <= state.players[state.turn].snow;
+    let text = `${verb}: ${hoverAction.cost} kar`;
+    if (!enough) text += ' (yetmiyor)';
+    else if (confirmHint) text += ' · onaylamak için tekrar dokun';
+    info.textContent = text;
   } else {
     info.textContent = `Bu tur gelir: +${state.lastIncome} kar`;
   }
+}
+
+// Kar yetmeyince bilgi satırı kısa bir sallanır
+export function flashInfo() {
+  const info = $('info');
+  info.classList.remove('shake');
+  void info.offsetWidth; // animasyonu yeniden başlat
+  info.classList.add('shake');
 }
 
 export function setEndTurnEnabled(enabled) {
   $('end-turn').disabled = !enabled;
 }
 
-export function onEndTurn(handler) {
-  $('end-turn').addEventListener('click', handler);
+export function updateMuteButton() {
+  const btn = $('mute');
+  btn.classList.toggle('muted', isMuted());
+  btn.setAttribute('aria-label', isMuted() ? 'Sesi aç' : 'Sesi kapat');
+}
+
+export function bindControls({ onEndTurn, onMute }) {
+  $('end-turn').addEventListener('click', onEndTurn);
+  $('mute').addEventListener('click', onMute);
+  updateMuteButton();
 }
 
 export function showMenu(onSelect) {
-  $('result').classList.add('hidden');
+  $('result').hidden = true;
   const menu = $('menu');
-  menu.classList.remove('hidden');
-  $('play-ai').onclick = () => { menu.classList.add('hidden'); onSelect('ai'); };
-  $('play-pvp').onclick = () => { menu.classList.add('hidden'); onSelect('pvp'); };
+  menu.hidden = false;
+  $('play-ai').onclick = () => { menu.hidden = true; onSelect('ai'); };
+  $('play-pvp').onclick = () => { menu.hidden = true; onSelect('pvp'); };
 }
 
 export function showWinner(state, onRestart, onMenu) {
@@ -71,12 +88,12 @@ export function showWinner(state, onRestart, onMenu) {
   }
   $('result-reason').textContent = REASONS[reason];
   const panel = $('result');
-  panel.classList.remove('hidden');
-  $('restart').onclick = () => { panel.classList.add('hidden'); onRestart(); };
-  $('to-menu').onclick = () => { panel.classList.add('hidden'); onMenu(); };
+  panel.hidden = false;
+  $('restart').onclick = () => { panel.hidden = true; onRestart(); };
+  $('to-menu').onclick = () => { panel.hidden = true; onMenu(); };
 }
 
 export function hideOverlays() {
-  $('menu').classList.add('hidden');
-  $('result').classList.add('hidden');
+  $('menu').hidden = true;
+  $('result').hidden = true;
 }

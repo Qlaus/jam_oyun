@@ -24,10 +24,13 @@ export const CONFIG = {
     hoverLift: 6,
     jitter: 2,        // düşük poligon dokusu için köşe kayması (piksel)
     faceShade: 0.04,  // üst yüz üçgenlerinin ton farkı
-    margin: 16,
+    margin: 8,
     maxScale: 1.4,
   },
   flat: { gap: 3, margin: 16 },
+
+  effects: { riseMs: 420, riseHeight: 14, particleCount: 12, particleMs: 700, floatMs: 1100 },
+  audio: { volume: 0.18 },
 
   colors: {
     background: '#0F1B33',
@@ -37,6 +40,7 @@ export const CONFIG = {
       { top: '#3B6FB6', left: '#2F5A96', right: '#234577', text: '#EAF4FB' },
       { top: '#F59A3C', left: '#D97F26', right: '#B8661A', text: '#0F1B33' },
     ],
+    snow: '#FFFFFF',
     legalAlpha: 0.35,
     hoverAlpha: 0.6,
   },

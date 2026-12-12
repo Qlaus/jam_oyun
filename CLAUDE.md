@@ -14,7 +14,8 @@ Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçi
 ## Kod kuralları
 - Framework, bundler ve npm bağımlılığı yok. ES modülleri kullan.
 - src/rules.js, src/state.js ve src/ai.js DOM'a ve canvas'a asla dokunmaz.
-- src/render.js durumu sadece okur, değiştirmez.
+- src/render.js durumu sadece okur, değiştirmez. src/effects.js sadece geçici görsel efektleri tutar, oyun durumu değildir.
+- Eski tarayıcılarda olmayan API kullanma (ör. ctx.roundRect, structuredClone, CSS inset/dvh); her değişiklikten sonra bunları silerek test et.
 - Durum JSON'a çevrilebilir düz bir nesnedir.
 - Bir dosya 250 satırı geçmesin. Yorumlar Türkçe, değişken ve fonksiyon adları İngilizce.
 - Tüm yolları göreli yaz (./src/...), mutlak yol (/src/...) kullanma.

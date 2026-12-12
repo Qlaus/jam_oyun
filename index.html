@@ -17,22 +17,35 @@
     <span class="score"><i class="dot blue"></i><b id="tiles-0">1</b> <i class="dot orange"></i><b id="tiles-1">1</b></span>
   </header>
 
-  <main id="stage"><canvas id="board"></canvas></main>
+  <main id="stage">
+    <canvas id="board"></canvas>
+    <div id="coach" class="coach" hidden>
+      <p id="coach-text"></p>
+      <div class="coach-actions">
+        <button id="coach-skip" class="link">Rehberi kapat</button>
+        <button id="coach-next" class="btn small primary" hidden></button>
+      </div>
+    </div>
+    <p id="error" class="error" hidden></p>
+  </main>
 
   <footer id="controls">
     <span id="info"></span>
-    <button id="end-turn" class="btn primary">Turu bitir</button>
+    <div class="tools">
+      <button id="mute" class="btn icon" aria-label="Sesi kapat">♪</button>
+      <button id="end-turn" class="btn primary">Turu bitir</button>
+    </div>
   </footer>
 
   <div id="menu" class="overlay">
     <div class="panel">
       <h1>Kartopu</h1>
       <p class="tagline">Kar toplayan büyür.</p>
-      <ul class="rules">
-        <li>Her tur, sahip olduğun karelerin değeri kadar kar kazanırsın.</li>
-        <li>Komşu boş kareyi <b>değer + 1</b>, rakip karesini <b>değer + 3</b> karla alırsın.</li>
-        <li>33 kareye ulaşan ya da rakibini tahtadan silen kazanır; 30 turda en çok kare kazanır.</li>
-      </ul>
+      <ol class="rules">
+        <li><b>Kar topla:</b> her tur başında karelerinin değeri kadar kar gelir.</li>
+        <li><b>Kare al:</b> karene komşu parlayan kareye tıkla. Etiketteki sayı fiyatıdır; rakibin karesi daha pahalıdır.</li>
+        <li><b>Kazan:</b> 33 kareye ilk ulaşan ya da rakibi tahtadan silen kazanır.</li>
+      </ol>
       <div class="buttons">
         <button id="play-ai" class="btn primary">Yapay zekâya karşı</button>
         <button id="play-pvp" class="btn">2 kişi</button>
@@ -40,7 +53,7 @@
     </div>
   </div>
 
-  <div id="result" class="overlay hidden">
+  <div id="result" class="overlay" hidden>
     <div class="panel">
       <h1 id="result-title">Mavi kazandı</h1>
       <p id="result-reason" class="tagline"></p>
