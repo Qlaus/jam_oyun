@@ -63,6 +63,7 @@ export function createGame(seed = randomSeed(), mode = 'ai') {
     round: 1,
     winner: null,
     lastIncome: 0,
+    actionsLeft: 0,
   };
   startTurn(state);
   return state;

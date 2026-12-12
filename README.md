@@ -10,9 +10,10 @@ python3 -m http.server 8000
 ```
 Sonra tarayıcıda `localhost:8000`. (ES modülleri `file://` ile açılmaz.)
 
-- Yapay zekâya karşı ya da aynı ekranda 2 kişi.
-- Tur başında sahip olduğun karelerin değeri kadar kar gelir.
-- Komşu boş kare: değer + 1 kar. Rakip karesi: değer + 3 kar.
-- 33 kare, rakibi silmek ya da 30 tur sonunda en çok kare kazanır.
+- Yapay zekâya karşı ya da aynı ekranda 2 kişi. İlk oyunda 3 adımlık rehber açılır.
+- Tur başında 2 kar + karelerinin değer toplamının yarısı kadar kar gelir; harcanmayan kar birikir.
+- Her tur en fazla 2 hamle. Komşu boş kare: değer + 1 kar. Rakip karesi: değer + 3 kar.
+- Kuşatma: bir kareye birden çok yandan komşuysan her ek komşu fiyatı 1 düşürür.
+- 20 tur sonunda en çok karesi olan kazanır; 33 kareye ulaşan ya da rakibi silen hemen kazanır.
 
-Tüm sayılar `src/config.js` içinde. Düz görünüm için `renderMode: 'flat'` ya da konsolda `__debug.toggleView()`.
+Tüm sayılar `src/config.js` içinde. Donmuş sınır kuralı için `frozenFrontier: true`. Düz görünüm için `renderMode: 'flat'` ya da konsolda `__debug.toggleView()`.

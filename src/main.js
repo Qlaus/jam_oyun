@@ -1,7 +1,7 @@
 // Her şeyi bağlar: durum, çizim, girdi, yapay zekâ, efektler, ses ve tur akışı.
 import { CONFIG } from './config.js';
 import { createGame, randomSeed } from './state.js';
-import { actionAt, applyAction, endTurn } from './rules.js';
+import { actionAt, applyAction, endTurn, getLegalActions } from './rules.js';
 import { chooseAction } from './ai.js';
 import { draw } from './render.js';
 import { setupInput } from './input.js';
@@ -57,7 +57,7 @@ function renderNow() {
     ui.updateBar(state, { aiThinking: isAiTurn() && !state.winner });
     const hoverAction = hover && humanTurn ? actionAt(state, hover.row, hover.col) : null;
     ui.updateInfo(state, hoverAction, { confirmHint: !!touchPick });
-    ui.setEndTurnEnabled(humanTurn);
+    ui.setEndTurnState(humanTurn, humanTurn && getLegalActions(state).length === 0);
   } catch (err) {
     showError(err);
   }

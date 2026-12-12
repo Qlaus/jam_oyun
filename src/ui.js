@@ -23,6 +23,8 @@ export function updateBar(state, { aiThinking }) {
   label.style.background = playerColor(state.turn);
   label.style.color = CONFIG.colors.players[state.turn].text;
   $('snow').textContent = state.players[state.turn].snow;
+  $('actions').textContent = state.actionsLeft;
+  $('actions-max').textContent = CONFIG.actionsPerTurn;
   $('round').textContent = Math.min(state.round, CONFIG.roundLimit);
   $('round-limit').textContent = CONFIG.roundLimit;
   $('tiles-0').textContent = countTiles(state, 0);
@@ -32,11 +34,14 @@ export function updateBar(state, { aiThinking }) {
 // Alt bilgi satırı: üzerine gelinen karenin fiyatı ya da bu turun geliri
 export function updateInfo(state, hoverAction, { confirmHint = false } = {}) {
   const info = $('info');
-  if (hoverAction) {
+  if (hoverAction && state.actionsLeft <= 0) {
+    info.textContent = 'Bu turdaki hamlelerin bitti: “Turu bitir”e bas';
+  } else if (hoverAction) {
     const verb = hoverAction.type === 'claim' ? 'Boş kareyi al' : 'Rakibe saldır';
     const enough = hoverAction.cost <= state.players[state.turn].snow;
     let text = `${verb}: ${hoverAction.cost} kar`;
-    if (!enough) text += ' (yetmiyor)';
+    if (hoverAction.discount > 0) text += ` (kuşatma −${hoverAction.discount})`;
+    if (!enough) text += ' · kar yetmiyor';
     else if (confirmHint) text += ' · onaylamak için tekrar dokun';
     info.textContent = text;
   } else {
@@ -52,8 +57,11 @@ export function flashInfo() {
   info.classList.add('shake');
 }
 
-export function setEndTurnEnabled(enabled) {
-  $('end-turn').disabled = !enabled;
+// Yapacak hamle kalmadıysa "Turu bitir" düğmesi dikkat çeker
+export function setEndTurnState(enabled, ready) {
+  const btn = $('end-turn');
+  btn.disabled = !enabled;
+  btn.classList.toggle('ready', enabled && ready);
 }
 
 export function updateMuteButton() {

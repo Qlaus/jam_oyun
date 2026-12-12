@@ -11,6 +11,7 @@
   <header id="bar">
     <span id="turn-label" class="pill">Sıra: Mavi</span>
     <span>Kar: <b id="snow">0</b></span>
+    <span>Hamle: <b id="actions">2</b>/<span id="actions-max">2</span></span>
     <span class="sep">|</span>
     <span>Tur: <b id="round">1</b>/<span id="round-limit">30</span></span>
     <span class="sep">|</span>
@@ -42,9 +43,9 @@
       <h1>Kartopu</h1>
       <p class="tagline">Kar toplayan büyür.</p>
       <ol class="rules">
-        <li><b>Kar topla:</b> her tur başında karelerinin değeri kadar kar gelir.</li>
-        <li><b>Kare al:</b> karene komşu parlayan kareye tıkla. Etiketteki sayı fiyatıdır; rakibin karesi daha pahalıdır.</li>
-        <li><b>Kazan:</b> 33 kareye ilk ulaşan ya da rakibi tahtadan silen kazanır.</li>
+        <li><b>Kar topla:</b> her tur 2 kar + karelerinin değerinin yarısı kadar kar gelir. Harcamadığın kar birikir.</li>
+        <li><b>2 kare al:</b> her tur en fazla 2 hamle. Etiketteki sayı fiyattır; rakibin karesi pahalıdır, iki yandan sardığın kare ucuzdur.</li>
+        <li><b>Kazan:</b> 20 tur sonunda en çok karesi olan kazanır. 33 kareye ulaşan ya da rakibi silen hemen kazanır.</li>
       </ol>
       <div class="buttons">
         <button id="play-ai" class="btn primary">Yapay zekâya karşı</button>

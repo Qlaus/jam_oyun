@@ -5,15 +5,21 @@ export const CONFIG = {
   maxValue: 5,
   claimExtra: 1,      // boş kare alma: değer + 1
   attackExtra: 3,     // rakip karesine saldırı: değer + 3
-  startSnow: 3,
-  secondPlayerBonus: 1, // ikinci oynayana ilk hamle avantajını dengelemek için ek kar
-  roundLimit: 30,
+  actionsPerTurn: 2,  // her tur en fazla bu kadar kare alınır; harcanmayan kar birikir
+  siegeDiscount: 1,   // kuşatma: ilk komşudan sonraki her komşu karen fiyatı bu kadar düşürür
+  baseIncome: 2,     // her tur karelerden bağımsız gelen sabit kar
+  incomeRate: 0.5,      // gelir = sahip olunan değerler toplamı × bu oran (aşağı yuvarlanır)
+  minCost: 1,         // indirimle fiyat bunun altına inmez
+  frozenFrontier: false, // açıksa rakibe komşu kareler gelir getirmez; simülasyonda Mavi'yi kayırdı (%88)
+  startSnow: 5,
+  secondPlayerBonus: 0, // ikinci oynayana ek başlangıç karı (simülasyonda 0 en dengelisi)
+  roundLimit: 20,
   winTiles: 33,       // 64 karenin yarısından fazlası
   valueNoise: 1,      // harita üretiminde değere eklenen ± rastgelelik
 
   playerNames: ['Mavi', 'Turuncu'],
   aiDelayMs: 400,
-  ai: { valueWeight: 2, centerWeight: 1.5, attackBonus: 1.15 },
+  ai: { valueWeight: 2, centerWeight: 1.5, attackValue: 1, costWeight: 0.35 },
 
   renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
 
@@ -43,5 +49,6 @@ export const CONFIG = {
     snow: '#FFFFFF',
     legalAlpha: 0.35,
     hoverAlpha: 0.6,
+    frozenAlpha: 0.45,
   },
 };

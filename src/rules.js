@@ -18,31 +18,53 @@ export function totalValue(state, player) {
   return state.board.reduce((sum, t) => sum + (t.owner === player ? t.value : 0), 0);
 }
 
-// Gelir = sahip olunan karelerin değer toplamı
-export const income = totalValue;
+// Donmuş sınır (ayar açıksa): rakibe komşu kare gelir getirmez
+export function isFrozen(state, index) {
+  if (!CONFIG.frozenFrontier) return false;
+  const owner = state.board[index].owner;
+  if (owner === -1) return false;
+  return neighbors(Math.floor(index / N), index % N)
+    .some(([r, c]) => state.board[tileIndex(r, c)].owner === 1 - owner);
+}
 
-// Bir kare için sıradaki oyuncunun yapabileceği eylem (maliyet karşılanabilir olmasa bile)
+// Gelir = taban gelir + sahip olunan (donmamış) karelerin değer toplamı × gelir oranı
+export function income(state, player) {
+  const total = state.board.reduce((sum, t, i) => (
+    sum + (t.owner === player && !isFrozen(state, i) ? t.value : 0)
+  ), 0);
+  return CONFIG.baseIncome + Math.floor(total * CONFIG.incomeRate);
+}
+
+// Bir kare için sıradaki oyuncunun yapabileceği eylem (kar ya da hamle hakkı yetmese bile)
 export function actionAt(state, row, col) {
   if (state.winner) return null;
   if (row < 0 || col < 0 || row >= N || col >= N) return null;
   const me = state.turn;
   const tile = state.board[tileIndex(row, col)];
   if (tile.owner === me) return null;
-  const adjacent = neighbors(row, col).some(([r, c]) => state.board[tileIndex(r, c)].owner === me);
-  if (!adjacent) return null;
+  // Kuşatma: kaç yandan komşu olduğumuz; en az bir komşuluk şart
+  const sides = neighbors(row, col).filter(([r, c]) => state.board[tileIndex(r, c)].owner === me).length;
+  if (sides === 0) return null;
   const isClaim = tile.owner === -1;
-  const cost = tile.value + (isClaim ? CONFIG.claimExtra : CONFIG.attackExtra);
-  return { type: isClaim ? 'claim' : 'attack', row, col, cost };
+  const base = tile.value + (isClaim ? CONFIG.claimExtra : CONFIG.attackExtra);
+  const discount = (sides - 1) * CONFIG.siegeDiscount;
+  const cost = Math.max(CONFIG.minCost, base - discount);
+  return { type: isClaim ? 'claim' : 'attack', row, col, cost, discount };
 }
 
-// Sıradaki oyuncunun karşılayabildiği tüm eylemler
+// Eylem şu an yapılabilir mi: hamle hakkı ve kar yetiyor mu
+export function canPerform(state, action) {
+  return !!action && state.actionsLeft > 0 && action.cost <= state.players[state.turn].snow;
+}
+
+// Sıradaki oyuncunun şu an yapabildiği tüm eylemler
 export function getLegalActions(state) {
   const actions = [];
-  const snow = state.players[state.turn].snow;
+  if (state.actionsLeft <= 0) return actions;
   for (let r = 0; r < N; r++) {
     for (let c = 0; c < N; c++) {
       const a = actionAt(state, r, c);
-      if (a && a.cost <= snow) actions.push(a);
+      if (canPerform(state, a)) actions.push(a);
     }
   }
   return actions;
@@ -51,19 +73,20 @@ export function getLegalActions(state) {
 // Eylemi uygular; yasal değilse hiçbir şey değiştirmeden false döner
 export function applyAction(state, action) {
   const a = actionAt(state, action.row, action.col);
-  const player = state.players[state.turn];
-  if (!a || a.cost > player.snow) return false;
-  player.snow -= a.cost;
+  if (!canPerform(state, a)) return false;
+  state.players[state.turn].snow -= a.cost;
+  state.actionsLeft -= 1;
   state.board[tileIndex(a.row, a.col)].owner = state.turn;
   state.lastAction = { ...a, player: state.turn };
   state.winner = checkWinner(state);
   return true;
 }
 
-// Tur başı geliri: fethedilen kareler ancak sahibinin bir sonraki turunda gelir getirir
+// Tur başı: gelir eklenir, hamle hakkı yenilenir. Fethedilen kare ancak sonraki turda gelir getirir.
 export function startTurn(state) {
   state.lastIncome = income(state, state.turn);
   state.players[state.turn].snow += state.lastIncome;
+  state.actionsLeft = CONFIG.actionsPerTurn;
 }
 
 // Sırayı rakibe geçirir; iki oyuncu da oynadıysa tur sayısı artar

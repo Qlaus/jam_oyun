@@ -9,12 +9,12 @@ const STEPS = [
     advanceOn: 'capture',
   },
   {
-    text: 'Güzel! Karın yettikçe almaya devam et. Bitince sağ alttaki “Turu bitir”e bas.',
+    text: 'Güzel! Her tur en fazla 2 kare alabilirsin. Bir kareyi iki yandan sararsan daha ucuza alırsın. Bitince “Turu bitir”e bas.',
     advanceOn: 'endTurn',
   },
   {
     waitFor: 'myTurn',
-    text: 'Tur başında karelerinin değeri kadar kar geldi. Karen çoğaldıkça karın da çoğalır: kar toplayan büyür! 33 kareye ilk ulaşan kazanır.',
+    text: 'Tur başında 2 kar + karelerinin değerinin yarısı kadar kar geldi; harcamadığın kar birikir. Biriktirip rakibin karesine saldırabilirsin. 20 tur sonunda en çok karesi olan kazanır!',
     button: 'Başlayalım',
   },
 ];
