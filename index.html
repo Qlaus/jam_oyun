@@ -4,38 +4,75 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>Kartopu</title>
-  <meta name="claude:search" content="Kartopu, 8x8 izometrik tahtada oynanan sıralı bir strateji oyunu. Oyuncular kar toplayıp komşu kareleri ele geçirir; çok karesi olan daha çok kar kazanır. Yapay zekâya karşı ya da aynı ekranda iki kişi oynanır. Düşük poligon, lacivert zemin üzerinde mavi ve turuncu prizma kareler.">
+  <meta name="claude:search" content="Kartopu, 8x8 izometrik tahtada oynanan sıralı bir strateji oyunu. Oyuncular kar toplayıp kare ele geçirir, kartopu yuvarlar, kardan adam diker ve rakibin kaleye giden ikmal hattını keser. Yapay zekâya karşı (kolay ya da normal) veya aynı ekranda iki kişi oynanır; ilk oyunda adım adım rehber vardır. Düşük poligon, lacivert zemin üzerinde mavi ve turuncu prizma kareler.">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <header id="bar">
     <span id="turn-label" class="pill">Sıra: Mavi</span>
     <span>Kar: <b id="snow">0</b></span>
+    <span>Gelir: <b id="income">+0</b></span>
     <span class="sep">|</span>
     <span>Tur: <b id="round">1</b>/<span id="round-limit">30</span></span>
     <span class="sep">|</span>
     <span class="score"><i class="dot blue"></i><b id="tiles-0">1</b> <i class="dot orange"></i><b id="tiles-1">1</b></span>
   </header>
 
-  <main id="stage"><canvas id="board"></canvas></main>
+  <main id="stage">
+    <canvas id="board"></canvas>
+    <div id="coach" class="coach hidden">
+      <p id="coach-text"></p>
+      <div class="coach-actions">
+        <button id="coach-skip" class="link">Rehberi kapat</button>
+        <button id="coach-next" class="btn small primary">Anladım</button>
+      </div>
+    </div>
+  </main>
 
   <footer id="controls">
     <span id="info"></span>
-    <button id="end-turn" class="btn primary">Turu bitir</button>
+    <div class="tools">
+      <button id="help" class="btn icon" aria-label="Nasıl oynanır">?</button>
+      <button id="mute" class="btn icon" aria-label="Sesi kapat">♪</button>
+      <button id="end-turn" class="btn primary">Turu bitir</button>
+    </div>
   </footer>
 
   <div id="menu" class="overlay">
     <div class="panel">
       <h1>Kartopu</h1>
       <p class="tagline">Kar toplayan büyür.</p>
-      <ul class="rules">
-        <li>Her tur, sahip olduğun karelerin değeri kadar kar kazanırsın.</li>
-        <li>Komşu boş kareyi <b>değer + 1</b>, rakip karesini <b>değer + 3</b> karla alırsın.</li>
-        <li>33 kareye ulaşan ya da rakibini tahtadan silen kazanır; 30 turda en çok kare kazanır.</li>
-      </ul>
+      <p class="lead">Kar topla, kare al, kartopunu yuvarla. 33 kareye ilk ulaşan kazanır.</p>
+      <div class="field">
+        <span>Yapay zekâ</span>
+        <div class="segmented" role="radiogroup">
+          <button data-difficulty="easy" role="radio">Kolay</button>
+          <button data-difficulty="normal" role="radio">Normal</button>
+        </div>
+      </div>
       <div class="buttons">
         <button id="play-ai" class="btn primary">Yapay zekâya karşı</button>
         <button id="play-pvp" class="btn">2 kişi</button>
+      </div>
+      <button id="menu-help" class="link">Nasıl oynanır?</button>
+    </div>
+  </div>
+
+  <div id="rules" class="overlay hidden">
+    <div class="panel wide">
+      <h2>Nasıl oynanır</h2>
+      <ol class="rule-list">
+        <li><b>Kar topla.</b> Her tur başında kalene bağlı karelerinin değeri kadar kar gelir. Harcamadığın kar %20 faizle büyür (turda en fazla 8).</li>
+        <li><b>Kare al.</b> Karene komşu boş kare: değeri + 1 kar. Etiketteki sayı fiyattır.</li>
+        <li><b>Kartopu yuvarla.</b> Uzaktaki soluk parlayan kareye tıkla: kartopu karenden düz bir hatta yuvarlanır ve yolundaki tüm boş kareleri alır. Ücret: 2 + yol üstündeki değerler. Uzun yol, kare başına ucuzdur.</li>
+        <li><b>Saldır.</b> Rakibin komşu karesi: değeri + 3 kar. Kartopuyla vurursan yuvarlandığı her boş kare saldırıyı 1 kar ucuzlatır.</li>
+        <li><b>Kardan adam dik.</b> Kendi karene tıkla: 2 kar. O kareye saldırı 2 kar pahalılaşır (en fazla 2 kardan adam).</li>
+        <li><b>Kaleni koru.</b> Bayraklı köşe kalendir, saldırısı 3 kar pahalıdır. Kaleye bağlı olmayan kareler soluklaşır ve gelir getirmez; rakibin yolunu kes!</li>
+        <li><b>Kazan.</b> 33 kareye ulaş ya da rakibi tahtadan sil. 30 tur dolarsa çok karesi olan kazanır.</li>
+      </ol>
+      <div class="buttons">
+        <button id="rules-tutorial" class="btn primary">Rehberli oyun başlat</button>
+        <button id="rules-close" class="btn">Kapat</button>
       </div>
     </div>
   </div>

@@ -1,6 +1,7 @@
-// Üst çubuk, tur düğmesi, menü ve kazanan ekranı.
+// Üst çubuk, alt bilgi, düğmeler, menü, kurallar ve kazanan ekranı.
 import { CONFIG } from './config.js';
-import { countTiles } from './rules.js';
+import { countTiles, income } from './board.js';
+import { isMuted } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -12,51 +13,100 @@ const REASONS = {
   draw: 'kare sayısı ve toplam değer eşit',
 };
 
-function playerColor(p) {
-  return CONFIG.colors.players[p].top;
-}
+const playerColor = (p) => CONFIG.colors.players[p].top;
 
-// Üst çubuk: sıra, kar, tur, kare sayıları
+// Üst çubuk: sıra, kar, gelir, tur, kare sayıları
 export function updateBar(state, { aiThinking }) {
-  const turnLabel = $('turn-label');
+  const label = $('turn-label');
   const name = state.players[state.turn].name;
-  turnLabel.textContent = aiThinking ? `${name} düşünüyor…` : `Sıra: ${name}`;
-  turnLabel.style.background = playerColor(state.turn);
-  turnLabel.style.color = CONFIG.colors.players[state.turn].text;
+  label.textContent = aiThinking ? `${name} düşünüyor…` : `Sıra: ${name}`;
+  label.style.background = playerColor(state.turn);
+  label.style.color = CONFIG.colors.players[state.turn].text;
   $('snow').textContent = state.players[state.turn].snow;
+  $('income').textContent = `+${income(state, state.turn)}`;
   $('round').textContent = Math.min(state.round, CONFIG.roundLimit);
   $('round-limit').textContent = CONFIG.roundLimit;
   $('tiles-0').textContent = countTiles(state, 0);
   $('tiles-1').textContent = countTiles(state, 1);
 }
 
-// Alt bilgi satırı: üzerine gelinen karenin maliyeti ya da son gelir
+function describe(action, state) {
+  switch (action.type) {
+    case 'claim': return `Boş kareyi al: ${action.cost} kar`;
+    case 'attack': {
+      const tile = state.board[action.row * CONFIG.boardSize + action.col];
+      const extra = tile.snowman ? ` (kardan adam +${tile.snowman * CONFIG.snowmanDefense})` : '';
+      return `Saldır: ${action.cost} kar${extra}`;
+    }
+    case 'roll': return `Kartopu yuvarla: ${action.path.length} kare, ${action.cost} kar`;
+    case 'build': return `Kardan adam dik: ${action.cost} kar (savunma +${CONFIG.snowmanDefense})`;
+    default: return '';
+  }
+}
+
+// Alt bilgi satırı: üzerine gelinen eylemin açıklaması ya da bu turun geliri
 export function updateInfo(state, hoverAction) {
   const info = $('info');
   if (hoverAction) {
-    const verb = hoverAction.type === 'claim' ? 'Al' : 'Saldır';
-    const snow = state.players[state.turn].snow;
-    const enough = hoverAction.cost <= snow;
-    info.textContent = `${verb}: ${hoverAction.cost} kar${enough ? '' : ' (yetmiyor)'}`;
+    const enough = hoverAction.cost <= state.players[state.turn].snow;
+    info.textContent = describe(hoverAction, state) + (enough ? '' : ' (yetmiyor)');
+  } else if (state.lastInterest > 0) {
+    info.textContent = `Bu tur: +${state.lastIncome} gelir, +${state.lastInterest} faiz`;
   } else {
-    info.textContent = `Bu tur gelir: +${state.lastIncome} kar`;
+    info.textContent = `Bu tur: +${state.lastIncome} gelir`;
   }
+}
+
+// Yetersiz kar uyarısı: bilgi satırı kısa bir sallanır
+export function flashInfo() {
+  const info = $('info');
+  info.classList.remove('shake');
+  void info.offsetWidth; // animasyonu yeniden başlat
+  info.classList.add('shake');
 }
 
 export function setEndTurnEnabled(enabled) {
   $('end-turn').disabled = !enabled;
 }
 
-export function onEndTurn(handler) {
-  $('end-turn').addEventListener('click', handler);
+export function updateMuteButton() {
+  const btn = $('mute');
+  btn.classList.toggle('muted', isMuted());
+  btn.setAttribute('aria-label', isMuted() ? 'Sesi aç' : 'Sesi kapat');
 }
 
-export function showMenu(onSelect) {
+export function bindControls({ onEndTurn, onMute, onHelp }) {
+  $('end-turn').addEventListener('click', onEndTurn);
+  $('mute').addEventListener('click', onMute);
+  $('help').addEventListener('click', onHelp);
+  $('menu-help').addEventListener('click', onHelp);
+  updateMuteButton();
+}
+
+function setDifficulty(value) {
+  for (const btn of document.querySelectorAll('[data-difficulty]')) {
+    btn.setAttribute('aria-checked', String(btn.dataset.difficulty === value));
+  }
+}
+
+export function showMenu(difficulty, onSelect) {
   $('result').classList.add('hidden');
   const menu = $('menu');
   menu.classList.remove('hidden');
-  $('play-ai').onclick = () => { menu.classList.add('hidden'); onSelect('ai'); };
-  $('play-pvp').onclick = () => { menu.classList.add('hidden'); onSelect('pvp'); };
+  let chosen = difficulty;
+  setDifficulty(chosen);
+  for (const btn of document.querySelectorAll('[data-difficulty]')) {
+    btn.onclick = () => { chosen = btn.dataset.difficulty; setDifficulty(chosen); };
+  }
+  $('play-ai').onclick = () => { menu.classList.add('hidden'); onSelect('ai', chosen); };
+  $('play-pvp').onclick = () => { menu.classList.add('hidden'); onSelect('pvp', chosen); };
+}
+
+export function showRules(onTutorial) {
+  const panel = $('rules');
+  panel.classList.remove('hidden');
+  $('rules-close').onclick = () => panel.classList.add('hidden');
+  $('rules-tutorial').onclick = () => { panel.classList.add('hidden'); onTutorial(); };
 }
 
 export function showWinner(state, onRestart, onMenu) {
@@ -77,6 +127,5 @@ export function showWinner(state, onRestart, onMenu) {
 }
 
 export function hideOverlays() {
-  $('menu').classList.add('hidden');
-  $('result').classList.add('hidden');
+  for (const id of ['menu', 'result', 'rules']) $(id).classList.add('hidden');
 }

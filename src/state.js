@@ -46,14 +46,15 @@ export function generateValues(seed) {
 }
 
 // Yeni oyun durumu: düz, JSON'a çevrilebilir nesne
-export function createGame(seed = randomSeed(), mode = 'ai') {
+export function createGame(seed = randomSeed(), mode = 'ai', difficulty = 'normal') {
   const n = CONFIG.boardSize;
-  const board = generateValues(seed).map((value) => ({ value, owner: -1 }));
+  const board = generateValues(seed).map((value) => ({ value, owner: -1, snowman: 0 }));
   board[0].owner = 0;
   board[n * n - 1].owner = 1;
   const state = {
     seed,
     mode, // 'ai' ya da 'pvp'
+    difficulty, // 'easy' ya da 'normal'
     board,
     players: CONFIG.playerNames.map((name, i) => ({
       name,
@@ -63,6 +64,8 @@ export function createGame(seed = randomSeed(), mode = 'ai') {
     round: 1,
     winner: null,
     lastIncome: 0,
+    lastInterest: 0,
+    lastAction: null,
   };
   startTurn(state);
   return state;
