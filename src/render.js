@@ -1,8 +1,8 @@
 // İzometrik düşük poligon çizim. Durumu sadece okur, değiştirmez.
 import { CONFIG } from './config.js';
-import { getLegalActions, actionAt, isFrozen } from './rules.js';
+import { getLegalActions, actionAt, isFrozen, isIced } from './rules.js';
 import { riseAmount, activeParticles, activeFloaters } from './effects.js';
-import { fillPoly, shade, drawBadge, drawParticle, drawFloater } from './sprites.js';
+import { fillPoly, shade, drawBadge, drawParticle, drawFloater, drawIce } from './sprites.js';
 import { drawFlat, pickFlat, flatCenter } from './render2d.js';
 
 const N = CONFIG.boardSize;
@@ -99,6 +99,7 @@ function drawTile(ctx, L, state, row, col, view, C) {
     fillPoly(ctx, [p.top, p.right, p.gRight, p.gBottom, p.gLeft, p.left], COLORS.background);
     ctx.globalAlpha = 1;
   }
+  drawIce(ctx, topFace, p.cx, p.cy, L.s, tile.flips, isIced(tile));
   // Yasal hamle vurgusu: sıradaki oyuncunun rengiyle hafif boya
   if (legal) {
     ctx.globalAlpha = isHover ? COLORS.hoverAlpha : COLORS.legalAlpha;

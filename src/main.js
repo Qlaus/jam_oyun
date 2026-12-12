@@ -61,7 +61,7 @@ function renderNow() {
     draw(ctx, state, view);
     ui.updateBar(state, { aiThinking: isAiTurn() && !state.winner });
     const hoverAction = hover && humanTurn ? actionAt(state, hover.row, hover.col) : null;
-    ui.updateInfo(state, hoverAction, { confirmHint: !!touchPick, notice });
+    ui.updateInfo(state, hoverAction, { confirmHint: !!touchPick, notice, hover });
     ui.setPassState(humanTurn && playing && state.phase === 'play');
     ui.updateClocks(state, clockRunning());
   } catch (err) {

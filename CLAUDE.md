@@ -12,9 +12,10 @@ Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçi
 - Ezilen kar: saldırıyla alınan karenin değeri 2 düşer (en az 1). Kar yeniden birikir: kare 2 tur aynı sahipte kalınca her tur +1, asıl değerine (base) kadar. Böylece ucuz 1'leri toplayarak 33 kare yapılamaz.
 - Yapay zekâ kare sayısını da puanlar (tileWeight) ve rakip 33'e yaklaşınca saldırır; 'en ucuzu topla' stratejisine karşı simülasyonda 300/300 kazandı.
 - Ayar (varsayılan kapalı): donmuş sınır, rakibe komşu kareler gelir getirmez.
-- Kazanma: 33+ kare ya da rakibin karesi kalmaması. Tur sınırı yok.
+- Buz tutar: saldırıyla 3 kez (iceAfter) el değiştiren kare buzlanır, artık saldırılamaz. Başa baş kilitlenmeyi kırar.
+- Kazanma: 33+ kare, rakibin karesi kalmaması, ya da iki tarafın da alabileceği/saldırabileceği kare kalmayınca en çok kare (eşitse toplam değer, o da eşitse berabere). Tur sınırı yok.
 - Satranç saati: 3 dk geri sayım (ek süre 0); süresi biten kaybeder. Saat menüde, yer seçiminde, sıra geçişinde ve sekme gizliyken durur. Yapay zekânın düşünme süresi kendi saatinden düşer.
-- Not: tek hamle + tur sınırsız kurallarda simülasyonda oyunların yarısı başa baş kilitleniyor; şimdilik bunu saat bitiriyor, dengeleyici bir mekanik bekleniyor.
+- Simülasyon (buzla): 300/300 oyun bitiyor, Mavi/Turuncu 143/157, yazı turayı kazanan %48-50, medyan 83 tur, hiçbir kare 3'ten fazla el değiştirmiyor.
 - Denge simülasyonla ayarlandı; bir sayıyı değiştirirsen yapay zekâya karşı yapay zekâ simülasyonuyla yeniden ölç.
 - Tüm sayılar src/config.js içinde; kodda sihirli sayı yok.
 

@@ -1,5 +1,6 @@
-// Küçük çizim parçaları: çokgen, ton, fiyat etiketi, parçacıklar, uçan yazılar.
+// Küçük çizim parçaları: çokgen, ton, fiyat etiketi, buz, parçacıklar, uçan yazılar.
 // Sadece canvas'a çizer, durumu değiştirmez. Eski tarayıcılarda olmayan API kullanılmaz.
+import { CONFIG } from './config.js';
 
 export function fillPoly(ctx, points, color) {
   ctx.beginPath();
@@ -37,7 +38,7 @@ function roundedRect(ctx, x, y, w, h, r) {
 }
 
 // Altı kollu küçük kar tanesi
-function snowflake(ctx, x, y, r, color) {
+export function snowflake(ctx, x, y, r, color) {
   ctx.strokeStyle = color;
   ctx.lineWidth = Math.max(1, r * 0.28);
   ctx.beginPath();
@@ -47,6 +48,27 @@ function snowflake(ctx, x, y, r, color) {
     ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
   }
   ctx.stroke();
+}
+
+// Buz: kare üst yüzüne cila, beyaz kenar ve kar tanesi. Buzlanmamışsa el değiştirme sayısı kadar küçük nokta
+export function drawIce(ctx, face, cx, cy, s, flips, iced) {
+  const C = CONFIG.colors;
+  if (iced) {
+    ctx.globalAlpha = C.iceAlpha;
+    fillPoly(ctx, face, C.ice);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.snow;
+    ctx.lineWidth = 1.5 * s;
+    ctx.beginPath();
+    face.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.stroke();
+    snowflake(ctx, cx, cy - 15 * s, 4 * s, C.snow);
+    return;
+  }
+  for (let i = 0; i < flips; i++) {
+    circle(ctx, cx + (i - (flips - 1) / 2) * 7 * s, cy + 13 * s, 2 * s, C.snow);
+  }
 }
 
 // Fiyat etiketi: koyu hap içinde "3 ❄"

@@ -15,13 +15,16 @@ function centerBonus(row, col) {
 // puan = değer kazancı (+ saldırıda rakibin kaybı) + kare sayısı + merkez bonusu - maliyet cezası
 // Saldırı kare farkını iki kat değiştirir; rakip 33 kareye yaklaşınca saldırı acil olur
 export function scoreAction(state, action) {
-  const { valueWeight, centerWeight, attackValue, costWeight, tileWeight, urgentGap, urgentBonus } = CONFIG.ai;
+  const { valueWeight, centerWeight, attackValue, costWeight, tileWeight, urgentGap, urgentBonus, iceBonus } = CONFIG.ai;
   const attack = action.type === 'attack';
-  const value = state.board[action.row * N + action.col].value;
+  const tile = state.board[action.row * N + action.col];
+  const value = tile.value;
+  // Bu saldırı kareyi buzlarsa kare kalıcı olarak bizde kalır
+  const ice = attack && CONFIG.iceAfter > 0 && tile.flips + 1 >= CONFIG.iceAfter ? iceBonus : 0;
   const valueGain = value * (valueWeight + (attack ? attackValue : 0));
   const tileGain = tileWeight * (attack ? 2 : 1);
   const urgent = attack && countTiles(state, 1 - state.turn) >= CONFIG.winTiles - urgentGap ? urgentBonus : 0;
-  return valueGain + tileGain + urgent + centerBonus(action.row, action.col) * centerWeight - action.cost * costWeight;
+  return valueGain + tileGain + urgent + ice + centerBonus(action.row, action.col) * centerWeight - action.cost * costWeight;
 }
 
 // Başlangıç karesi puanı: çevresindeki (startRadius içindeki) değerlerin uzaklıkla azalan toplamı
