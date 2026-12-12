@@ -38,6 +38,11 @@ export function drawFlat(ctx, state, view, C) {
         ctx.fillRect(x, y, s, s);
         ctx.globalAlpha = 1;
       }
+      if (tile.shield) {
+        ctx.strokeStyle = COLORS.shield;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + s * 0.12, y + s * 0.12, s * 0.76, s * 0.76);
+      }
       if (C.legal.has(index)) {
         ctx.globalAlpha = isHover ? COLORS.hoverAlpha : COLORS.legalAlpha;
         ctx.fillStyle = COLORS.players[state.turn].top;
@@ -50,7 +55,7 @@ export function drawFlat(ctx, state, view, C) {
       ctx.textBaseline = 'middle';
       ctx.fillText(String(tile.value), x + s / 2, y + s / 2);
       const action = C.legal.get(index) || (isHover ? C.hoverAction : null);
-      if (action && action.type !== 'start') drawBadge(ctx, x + s / 2, y + s * 0.16, L.cell / 70, String(action.cost), accent);
+      if (action && action.type !== 'start') drawBadge(ctx, x + s / 2, y + s * 0.16, L.cell / 70, action.type === 'roll' ? `+${action.amount}` : String(action.cost), accent);
     }
   }
 }

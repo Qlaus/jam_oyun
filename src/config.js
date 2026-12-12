@@ -4,17 +4,17 @@ export const CONFIG = {
   minValue: 1,
   maxValue: 5,
   claimExtra: 1,      // boş kare alma: değer + 1
-  attackExtra: 10,    // rakip karesine saldırı: değer + 10 (ucuz saldırı bitmeyen kavgaya yol açıyordu)
+  attackExtra: 4,     // rakip karesine saldırı: değer + 4 (kalkan geri al-ver döngüsünü kestiği için ucuz olabilir)
   actionsPerTurn: 2,  // her tur en fazla 2 hamle; hamleler bitince sıra otomatik geçer, harcanmayan kar birikir
-  secondMoverSnow: 5,  // ikinci oynayana ek başlangıç karı (fazladan hamleyi karşılar; simülasyonda 5 en dengelisi)
+  secondMoverSnow: 3,  // ikinci oynayana ek başlangıç karı (fazladan hamleyi karşılar; simülasyonda 3 en dengelisi)
   secondMoverExtra: 1, // ikinci oynayan ilk turunda bu kadar fazladan hamle yapar (ilk hamle avantajını dengeler)
   siegeDiscount: 1,   // kuşatma: ilk komşudan sonraki her komşu karen fiyatı bu kadar düşürür
   baseIncome: 2,      // her tur gelen taban kar
   tileIncome: 0.2,    // sahip olunan her kare başına gelir, aşağı yuvarlanır (5 kare = +1)
   meltOnAttack: 2,    // ezilen kar: saldırılan karenin değeri bu kadar düşer (en az minValue); döngüyü kırar
   regrowAfter: 2,     // kar yeniden birikir: kare bu kadar tur aynı sahipte kalınca her tur +1, asıl değerine kadar
-  freshShield: false, // taze kar kalkanı: saldırıyla alınan kareye rakip sonraki turunda saldıramaz
-  rollEnabled: false, // kar yuvarla: kendi karesinden komşu kendi karesine kar taşıma (1 hamle)
+  freshShield: true,  // taze kar kalkanı: saldırıyla alınan kareye rakip sonraki turunda saldıramaz
+  rollEnabled: true,  // kar yuvarla: kendi karesinden komşu kendi karesine kar taşıma (1 hamle)
   rollCap: 8,         // yuvarlanan karla bir karenin değeri en fazla
   minCost: 1,         // indirimle fiyat bunun altına inmez
   frozenFrontier: false, // açıksa rakibe komşu kareler gelir getirmez; simülasyonda Mavi'yi kayırdı (%88)
@@ -28,8 +28,9 @@ export const CONFIG = {
   playerNames: ['Mavi', 'Turuncu'],
   aiDelayMs: 600,     // yapay zekânın düşünme süresi (kendi saatinden düşer)
   switchDelayMs: 450, // hamleden sonra sıra geçmeden önce efektin görüneceği süre (saat durur)
-  // tileWeight: kare sayısının kendisi de değerli (33 kare kazandırır); urgentLead: rakip 33'e bu kadar yaklaşınca saldırı önceliği
-  ai: { valueWeight: 0, centerWeight: 1.5, attackValue: 1, costWeight: 1, startRadius: 2, tileWeight: 4, urgentGap: 16, urgentBonus: 6, rollWeight: 1.5 },
+  // Yapay zekâ: startRadius başlangıç seçimi; ev*: ileri bakışta konum puanı ağırlıkları
+  // (kare farkı, gelir farkı, kar farkı, büyüme imkânı, kendi açıkları, rakibin açıkları, gücü yetmeyen açık çarpanı)
+  ai: { startRadius: 2, evTile: 15, evIncome: 9.4, evSnow: 1.1, evRoom: 3.3, evWeak: 7.2, evOppWeak: 2.3, evFar: 0.45 },
 
   renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
 
@@ -38,6 +39,7 @@ export const CONFIG = {
     tileH: 48,
     heightPerValue: 8,
     hoverLift: 6,
+    shieldInset: 0.62, // kalkan çerçevesinin üst yüze oranı
     jitter: 2,        // düşük poligon dokusu için köşe kayması (piksel)
     faceShade: 0.04,  // üst yüz üçgenlerinin ton farkı
     margin: 8,
@@ -58,6 +60,7 @@ export const CONFIG = {
     ],
     snow: '#FFFFFF',
     legalAlpha: 0.35,
+    shield: '#EAF4FB',  // kalkan çerçevesi ve yuvarlama kaynağı vurgusu
     hoverAlpha: 0.6,
     frozenAlpha: 0.45,
   },

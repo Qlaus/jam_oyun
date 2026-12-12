@@ -1,7 +1,8 @@
 // Her şeyi bağlar: durum, çizim, girdi, yapay zekâ, efektler, ses ve tur akışı.
 import { CONFIG } from './config.js';
 import { createGame, randomSeed } from './state.js';
-import { actionAt, applyAction, endTurn, getLegalActions, spendTime } from './rules.js';
+import { applyAction, endTurn, getLegalActions, spendTime } from './rules.js';
+import { resolveClick, hoverActionFor } from './select.js';
 import { chooseAction } from './ai.js';
 import { draw } from './render.js';
 import { setupInput } from './input.js';
@@ -18,6 +19,7 @@ const ctx = canvas.getContext('2d');
 let state = null;
 let hover = null;        // { row, col } ya da null
 let touchPick = null;    // dokunmatikte ilk dokunuşla seçilen kare (ikinci dokunuş onaylar)
+let rollFrom = null;     // kar yuvarlamak için seçilen kendi karen
 let aiRunning = false;
 let switching = false;   // hamle yapıldı, sıra birazdan geçecek (girdi kapalı, saat durur)
 let playing = false;     // menüdeki arka plan tahtasında saat çalışmaz
@@ -30,15 +32,7 @@ const view = { width: 0, height: 0, hover: null, showLegal: true, now: 0 };
 const isAiTurn = () => !!state && state.mode === 'ai' && state.turn === 1;
 const now = () => performance.now();
 
-// Beklenmeyen hata: ekranın altında kısa bir mesaj
-function showError(err) {
-  console.error(err);
-  const box = document.getElementById('error');
-  box.textContent = `Hata: ${err && err.message ? err.message : err}`;
-  box.hidden = false;
-}
-window.addEventListener('error', (e) => showError(e.error || e.message));
-window.addEventListener('unhandledrejection', (e) => showError(e.reason));
+ui.installErrorHandler();
 
 // Çizim sadece durum, fare ya da efekt değişince yapılır
 function requestRender() {
@@ -57,15 +51,16 @@ function renderNow() {
     const humanTurn = !isAiTurn() && !state.winner && !switching;
     view.now = now();
     view.hover = hover;
+    view.rollFrom = humanTurn ? rollFrom : null;
     view.showLegal = humanTurn;
     draw(ctx, state, view);
     ui.updateBar(state, { aiThinking: isAiTurn() && !state.winner });
-    const hoverAction = hover && humanTurn ? actionAt(state, hover.row, hover.col) : null;
-    ui.updateInfo(state, hoverAction, { confirmHint: !!touchPick, notice });
+    const hoverAction = humanTurn ? hoverActionFor(state, hover, rollFrom) : null;
+    ui.updateInfo(state, hoverAction, { confirmHint: !!touchPick, notice, rollFrom });
     ui.setPassState(humanTurn && playing && state.phase === 'play');
     ui.updateClocks(state, clockRunning());
   } catch (err) {
-    showError(err);
+    ui.showError(err);
   }
 }
 
@@ -120,8 +115,7 @@ function startGame(mode) {
   aiRunning = false;
   switching = false;
   notice = '';
-  hover = null;
-  touchPick = null;
+  clearPick();
   clearEffects();
   state = createGame(randomSeed(), mode);
   playing = true;
@@ -148,7 +142,8 @@ function perform(action, byHuman) {
   if (!applyAction(state, action)) return false;
   const index = action.row * N + action.col;
   addCapture([index], CONFIG.colors.players[player].top, now());
-  if (action.cost > 0) addFloater(index, `−${action.cost}`, '#EAF4FB', now());
+  const tag = action.type === 'roll' ? `+${action.amount}` : action.cost > 0 ? `−${action.cost}` : '';
+  if (tag) addFloater(index, tag, '#EAF4FB', now());
   if (action.type === 'attack') sounds.attack(); else sounds.claim();
   if (byHuman) notifyTutorial(action.type === 'start' ? 'pick' : 'capture');
   if (checkGameOver()) return true;
@@ -160,8 +155,7 @@ function perform(action, byHuman) {
 // Satranç gibi: hamleden kısa süre sonra sıra kendiliğinden rakibe geçer
 function scheduleSwitch() {
   switching = true;
-  hover = null;
-  touchPick = null;
+  clearPick();
   const myGame = gameId;
   setTimeout(() => { if (myGame === gameId) finishTurn(); }, CONFIG.switchDelayMs);
 }
@@ -170,8 +164,7 @@ function finishTurn() {
   switching = false;
   notice = '';
   endTurn(state);
-  hover = null;
-  touchPick = null;
+  clearPick();
   if (checkGameOver()) return;
   announceTurn();
   if (isAiTurn()) { runAi(); return; }
@@ -197,6 +190,8 @@ function runAi() {
   }, CONFIG.aiDelayMs);
 }
 
+function clearPick() { hover = null; touchPick = null; rollFrom = null; }
+
 const sameTile = (a, b) => (!a && !b) || (!!a && !!b && a.row === b.row && a.col === b.col);
 setupInput(canvas, () => ({ state, view }), {
   onHover(tile) {
@@ -206,9 +201,12 @@ setupInput(canvas, () => ({ state, view }), {
   },
   onSelect(tile, isTouch) {
     if (!state || !playing || state.winner || isAiTurn() || switching) return;
-    const action = actionAt(state, tile.row, tile.col);
-    // Dokunmatikte ilk dokunuş kareyi seçip fiyatı gösterir, ikinci dokunuş onaylar
-    if (isTouch && action && !sameTile(tile, touchPick)) {
+    const click = resolveClick(state, tile, rollFrom);
+    rollFrom = click.from;
+    if (click.handled) { hover = tile; touchPick = null; requestRender(); return; }
+    const action = click.action;
+    // Dokunmatikte ilk dokunuş kareyi seçip fiyatı gösterir, ikinci dokunuş onaylar (yuvarlamada seçim zaten onay)
+    if (isTouch && action && action.type !== 'roll' && !sameTile(tile, touchPick)) {
       touchPick = tile;
       hover = tile;
       requestRender();

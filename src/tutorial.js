@@ -1,11 +1,11 @@
-// İlk oyun rehberi: oyundaki olaylara göre ilerleyen üç kısa adım.
+// İlk oyun rehberi: oyundaki olaylara göre ilerleyen kısa adımlar.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-v9'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
+const STORAGE_KEY = 'kartopu-tutorial-v10'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
   {
-    text: 'Önce yer seçimi: yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar. İlk seçen, ilk turunda 1 fazladan hamle ve 5 kar bonus alır.',
+    text: 'Önce yer seçimi: yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar. İlk seçen, ilk turunda 1 fazladan hamle ve 3 kar bonus alır.',
     advanceOn: 'pick',
   },
   {
@@ -19,7 +19,11 @@ const STEPS = [
     button: 'Devam',
   },
   {
-    text: 'Rakibin karesine saldırabilirsin ama pahalıdır (değer + 10); kavgada kar ezilir, değeri 2 düşer; iki tur elinde kalan ezik kare her tur 1 geri birikir. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var, süren biterse kaybedersin!',
+    text: 'Kar yuvarla: kendi karene tıkla, sonra komşu kendi karene tıkla; kar oraya taşınır (1 hamle, kar harcamaz, en fazla 8). Rakibe bakan sınırını böyle tahkim edersin.',
+    button: 'Devam',
+  },
+  {
+    text: 'Rakibin karesine saldırabilirsin (değer + 4); kavgada kar ezilir, değeri 2 düşer. Saldırıyla aldığın kare çerçeveli görünür: rakip onu bir sonraki turunda geri alamaz. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var!',
     button: 'Başlayalım',
   },
 ];

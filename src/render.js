@@ -1,6 +1,7 @@
 // İzometrik düşük poligon çizim. Durumu sadece okur, değiştirmez.
 import { CONFIG } from './config.js';
-import { getLegalActions, actionAt, isFrozen } from './rules.js';
+import { getLegalActions, isFrozen } from './rules.js';
+import { rollsFrom, hoverActionFor } from './select.js';
 import { riseAmount, activeParticles, activeFloaters } from './effects.js';
 import { fillPoly, shade, drawBadge, drawParticle, drawFloater } from './sprites.js';
 import { drawFlat, pickFlat, flatCenter } from './render2d.js';
@@ -11,7 +12,8 @@ const COLORS = CONFIG.colors;
 
 // Tahtayı verilen alana sığdıran ölçek ve orijin
 export function isoLayout(width, height) {
-  const maxH = CONFIG.maxValue * ISO.heightPerValue + ISO.hoverLift + 20; // +20: etiketler için pay
+  const top = CONFIG.rollEnabled ? Math.max(CONFIG.maxValue, CONFIG.rollCap) : CONFIG.maxValue; // yuvarlanan kar kareyi yükseltir
+  const maxH = top * ISO.heightPerValue + ISO.hoverLift + 20; // +20: etiketler için pay
   const natW = N * ISO.tileW;
   const natH = N * ISO.tileH + maxH;
   const s = Math.max(0.1, Math.min(
@@ -66,8 +68,10 @@ function buildContext(state, view) {
   const legal = new Map();
   let hoverAction = null;
   if (view.showLegal && !state.winner) {
-    for (const a of getLegalActions(state)) legal.set(a.row * N + a.col, a);
-    if (view.hover) hoverAction = actionAt(state, view.hover.row, view.hover.col);
+    // Yuvarlama kaynağı seçiliyse sadece hedefler, değilse kare alma/saldırı vurgulanır
+    const actions = view.rollFrom ? rollsFrom(state, view.rollFrom) : getLegalActions(state).filter((a) => a.type !== 'roll');
+    for (const a of actions) legal.set(a.row * N + a.col, a);
+    hoverAction = hoverActionFor(state, view.hover, view.rollFrom);
   }
   return { legal, hoverAction };
 }
@@ -99,6 +103,14 @@ function drawTile(ctx, L, state, row, col, view, C) {
     fillPoly(ctx, [p.top, p.right, p.gRight, p.gBottom, p.gLeft, p.left], COLORS.background);
     ctx.globalAlpha = 1;
   }
+  // Taze kar kalkanı: saldırıyla yeni alınmış, rakip bu tur dokunamaz (iç çerçeve)
+  if (tile.shield) strokeInset(ctx, p, L.s);
+  // Yuvarlama kaynağı: seçilen kendi karen açık renkle boyanır
+  if (view.rollFrom && view.rollFrom.row === row && view.rollFrom.col === col) {
+    ctx.globalAlpha = COLORS.hoverAlpha;
+    fillPoly(ctx, topFace, COLORS.shield);
+    ctx.globalAlpha = 1;
+  }
   // Yasal hamle vurgusu: sıradaki oyuncunun rengiyle hafif boya
   if (legal) {
     ctx.globalAlpha = isHover ? COLORS.hoverAlpha : COLORS.legalAlpha;
@@ -112,6 +124,21 @@ function drawTile(ctx, L, state, row, col, view, C) {
   ctx.fillText(String(tile.value), p.cx, p.cy);
   return p;
 }
+
+// Üst yüzün içine küçültülmüş elmas çerçeve (kalkan işareti)
+function strokeInset(ctx, p, s) {
+  const k = ISO.shieldInset;
+  const pts = [p.top, p.right, p.bottom, p.left].map(([x, y]) => [p.cx + (x - p.cx) * k, p.cy + (y - p.cy) * k]);
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.strokeStyle = COLORS.shield;
+  ctx.lineWidth = 2 * s;
+  ctx.stroke();
+}
+
+// Etiket yazısı: yuvarlamada taşınan kar, diğerlerinde fiyat
+export const badgeText = (action) => (action.type === 'roll' ? `+${action.amount}` : String(action.cost));
 
 function drawIso(ctx, state, view, C) {
   const L = isoLayout(view.width, view.height);
@@ -134,7 +161,7 @@ function drawIso(ctx, state, view, C) {
   const badgeAt = (index, action) => {
     const p = centers[index];
     if (action.type === 'start') return; // başlangıç seçimi bedava, etiket yok
-    drawBadge(ctx, p.cx, p.cy - L.th * 0.62, L.s, String(action.cost), badgeColor(state, action));
+    drawBadge(ctx, p.cx, p.cy - L.th * 0.62, L.s, badgeText(action), badgeColor(state, action));
   };
   C.legal.forEach((a, index) => badgeAt(index, a));
   if (C.hoverAction) badgeAt(C.hoverAction.row * N + C.hoverAction.col, C.hoverAction);

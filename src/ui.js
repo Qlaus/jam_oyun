@@ -47,7 +47,7 @@ export function updateBar(state, { aiThinking }) {
 }
 
 // Alt bilgi satırı: üzerine gelinen karenin fiyatı ya da bu turun geliri
-export function updateInfo(state, hoverAction, { confirmHint = false, notice = '' } = {}) {
+export function updateInfo(state, hoverAction, { confirmHint = false, notice = '', rollFrom = null } = {}) {
   const info = $('info');
   if (notice) {
     info.textContent = notice;
@@ -55,6 +55,11 @@ export function updateInfo(state, hoverAction, { confirmHint = false, notice = '
     info.textContent = setupHint(state, hoverAction);
   } else if (hoverAction && state.actionsLeft <= 0) {
     info.textContent = 'Sıra rakibe geçiyor…';
+  } else if (hoverAction && hoverAction.type === 'roll') {
+    const to = state.board[hoverAction.row * CONFIG.boardSize + hoverAction.col].value;
+    info.textContent = `Kar yuvarla: ${hoverAction.amount} kar taşınır, değer ${to} → ${to + hoverAction.amount} (kar harcamaz)`;
+  } else if (rollFrom) {
+    info.textContent = 'Kar yuvarla: karı taşıyacağın komşu kareni seç (iptal için kareye tekrar tıkla)';
   } else if (hoverAction) {
     const verb = hoverAction.type === 'claim' ? 'Boş kareyi al' : 'Rakibe saldır';
     const enough = hoverAction.cost <= state.players[state.turn].snow;
@@ -147,4 +152,17 @@ export function showToast(text, color, ms) {
 export function hideOverlays() {
   $('menu').hidden = true;
   $('result').hidden = true;
+}
+
+// Beklenmeyen hata: ekranın altında kısa bir mesaj
+export function showError(err) {
+  console.error(err);
+  const box = $('error');
+  box.textContent = `Hata: ${err && err.message ? err.message : err}`;
+  box.hidden = false;
+}
+
+export function installErrorHandler() {
+  window.addEventListener('error', (e) => showError(e.error || e.message));
+  window.addEventListener('unhandledrejection', (e) => showError(e.reason));
 }
