@@ -1,6 +1,6 @@
 // İlk oyun rehberi: oyundaki olaylara göre ilerleyen üç kısa adım.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-v5'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
+const STORAGE_KEY = 'kartopu-tutorial-v6'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
@@ -19,7 +19,7 @@ const STEPS = [
     button: 'Devam',
   },
   {
-    text: 'Rakibin karesine saldırabilirsin; kavgada kar ezilir, değeri 2 düşer. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var, her hamle +2 saniye, süren biterse kaybedersin!',
+    text: 'Rakibin karesine saldırabilirsin; kavgada kar ezilir, değeri 2 düşer; iki tur elinde kalan ezik kare her tur 1 geri birikir. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var, süren biterse kaybedersin!',
     button: 'Başlayalım',
   },
 ];
@@ -64,8 +64,6 @@ export function isTutorialDone() {
 
 export function startTutorial() { goTo(0); }
 
-// Rehber kartı açıkken saat durur
-export function isTutorialShowing() { return step >= 0 && visible; }
 
 export function stopTutorial() {
   step = -1;

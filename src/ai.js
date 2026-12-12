@@ -1,7 +1,7 @@
 // Yapay zekâ: yasal eylemleri puanlayıp en iyisini seçer. DOM'a dokunmaz.
 // Hamle hakkı kıt olduğu için puan, orana değil net kazanca bakar.
 import { CONFIG } from './config.js';
-import { getLegalActions } from './rules.js';
+import { countTiles, getLegalActions } from './rules.js';
 
 const N = CONFIG.boardSize;
 const MID = (N - 1) / 2;
@@ -12,12 +12,16 @@ function centerBonus(row, col) {
   return (MID * 2 - dist) / (MID * 2);
 }
 
-// puan = değer kazancı (+ saldırıda rakibin kaybı) + merkez bonusu - maliyet cezası
+// puan = değer kazancı (+ saldırıda rakibin kaybı) + kare sayısı + merkez bonusu - maliyet cezası
+// Saldırı kare farkını iki kat değiştirir; rakip 33 kareye yaklaşınca saldırı acil olur
 export function scoreAction(state, action) {
-  const { valueWeight, centerWeight, attackValue, costWeight } = CONFIG.ai;
+  const { valueWeight, centerWeight, attackValue, costWeight, tileWeight, urgentGap, urgentBonus } = CONFIG.ai;
+  const attack = action.type === 'attack';
   const value = state.board[action.row * N + action.col].value;
-  const valueGain = value * (valueWeight + (action.type === 'attack' ? attackValue : 0));
-  return valueGain + centerBonus(action.row, action.col) * centerWeight - action.cost * costWeight;
+  const valueGain = value * (valueWeight + (attack ? attackValue : 0));
+  const tileGain = tileWeight * (attack ? 2 : 1);
+  const urgent = attack && countTiles(state, 1 - state.turn) >= CONFIG.winTiles - urgentGap ? urgentBonus : 0;
+  return valueGain + tileGain + urgent + centerBonus(action.row, action.col) * centerWeight - action.cost * costWeight;
 }
 
 // Başlangıç karesi puanı: çevresindeki (startRadius içindeki) değerlerin uzaklıkla azalan toplamı

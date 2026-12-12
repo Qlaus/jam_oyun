@@ -91,6 +91,7 @@ export function applyAction(state, action) {
   state.actionsLeft -= 1;
   const tile = state.board[tileIndex(a.row, a.col)];
   tile.owner = state.turn;
+  tile.held = 0;
   // Ezilen kar: kavga edilen karenin değeri düşer, aynı karede sonsuz el değiştirme olmaz
   if (a.type === 'start') { state.lastAction = { ...a, player: state.turn }; return true; }
   if (a.type === 'attack') tile.value = Math.max(CONFIG.minValue, tile.value - CONFIG.meltOnAttack);
@@ -99,8 +100,22 @@ export function applyAction(state, action) {
   return true;
 }
 
+// Kar yeniden birikir: sıradaki oyuncunun kareleri bir tur daha tutuldu; regrowAfter turu
+// dolan ezik kare her tur +1 değer kazanır (asıl değerini geçmez). Artan karelerin indekslerini döner.
+export function regrow(state) {
+  const grown = [];
+  state.board.forEach((tile, i) => {
+    if (tile.owner !== state.turn) return;
+    tile.held += 1;
+    if (tile.held >= CONFIG.regrowAfter && tile.value < tile.base) { tile.value += 1; grown.push(i); }
+  });
+  state.lastGrown = grown;
+  return grown;
+}
+
 // Tur başı: gelir eklenir, hamle hakkı yenilenir. Fethedilen kare ancak sonraki turda gelir getirir.
 export function startTurn(state) {
+  regrow(state);
   state.lastIncome = income(state, state.turn);
   state.players[state.turn].snow += state.lastIncome;
   state.actionsLeft = CONFIG.actionsPerTurn;

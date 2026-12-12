@@ -7,7 +7,7 @@ import { draw } from './render.js';
 import { setupInput } from './input.js';
 import { sounds, toggleMute } from './audio.js';
 import { addCapture, addFloater, pruneEffects, clearEffects } from './effects.js';
-import { startTutorial, stopTutorial, notifyTutorial, isTutorialDone, isTutorialShowing } from './tutorial.js';
+import { startTutorial, stopTutorial, notifyTutorial, isTutorialDone } from './tutorial.js';
 import { installDebug } from './debug.js';
 import * as ui from './ui.js';
 
@@ -81,17 +81,16 @@ function resize() {
   renderNow();
 }
 
-// Satranç saati: sadece oyun sürerken, sıra geçişinde değilken ve rehber kartı kapalıyken işler
+// Satranç saati: sadece oyun sürerken ve sıra geçişinde değilken işler (sekme gizliyse durur)
 function clockRunning() {
-  return playing && !!state && state.phase === 'play' && !state.winner && !switching && !isTutorialShowing() && !document.hidden;
+  return playing && !!state && state.phase === 'play' && !state.winner && !switching && !document.hidden;
 }
 
 function tickClock() {
   const t = now();
   const dt = t - lastTick;
   lastTick = t;
-  if (!clockRunning()) return;
-  spendTime(state, dt);
+  if (clockRunning()) spendTime(state, dt); else return;
   if (!checkGameOver()) ui.updateClocks(state, true);
 }
 
@@ -105,9 +104,10 @@ function checkGameOver() {
   return true;
 }
 
-// Tur başında geliri, sıradaki oyuncunun bir karesinin üstünde uçan yazıyla göster
+// Tur başı: gelir ve yeniden biriken kar uçan yazıyla gösterilir
 function announceTurn() {
   const anchor = state.board.findIndex((t) => t.owner === state.turn);
+  for (const i of state.lastGrown || []) addFloater(i, '+1', '#EAF4FB', now());
   if (anchor >= 0 && state.lastIncome > 0) {
     addFloater(anchor, `+${state.lastIncome} kar`, CONFIG.colors.players[state.turn].top, now());
   }

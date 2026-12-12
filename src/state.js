@@ -43,7 +43,8 @@ export function generateValues(seed) {
 
 // Yeni oyun durumu: düz, JSON'a çevrilebilir nesne
 export function createGame(seed = randomSeed(), mode = 'ai') {
-  const board = generateValues(seed).map((value) => ({ value, owner: -1 }));
+  // base: karenin asıl değeri (ezilen kar buna kadar geri birikir), held: aynı sahipte geçen tur sayısı
+  const board = generateValues(seed).map((value) => ({ value, base: value, owner: -1, held: 0 }));
   // Yazı tura: kazanan ilk başlangıç karesini seçer (haritadan bağımsız rastgele)
   const coinWinner = Math.random() < 0.5 ? 0 : 1;
   return {

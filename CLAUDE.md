@@ -9,10 +9,11 @@ Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçi
 - Satranç gibi her sırada tek hamle (kare alma ya da saldırı); hamleden sonra sıra kendiliğinden geçer. "Pas geç" ile kar biriktirilir; alınacak kare yoksa sıra kendiliğinden geçer.
 - Boş komşu kareyi alma maliyeti = kare değeri + 1. Rakip komşu karesine saldırı = kare değeri + 3. Fethedilen kare o tur gelir getirmez.
 - Kuşatma: hedefe ilk komşuluktan sonraki her komşu kare fiyatı 1 düşürür (en az 1).
-- Ezilen kar: saldırıyla alınan karenin değeri 2 düşer (en az 1). Aynı karenin sonsuz el değiştirmesini önler.
+- Ezilen kar: saldırıyla alınan karenin değeri 2 düşer (en az 1). Kar yeniden birikir: kare 2 tur aynı sahipte kalınca her tur +1, asıl değerine (base) kadar. Böylece ucuz 1'leri toplayarak 33 kare yapılamaz.
+- Yapay zekâ kare sayısını da puanlar (tileWeight) ve rakip 33'e yaklaşınca saldırır; 'en ucuzu topla' stratejisine karşı simülasyonda 300/300 kazandı.
 - Ayar (varsayılan kapalı): donmuş sınır, rakibe komşu kareler gelir getirmez.
 - Kazanma: 33+ kare ya da rakibin karesi kalmaması. Tur sınırı yok.
-- Satranç saati: 3 dk + hamle başı 2 sn; süresi biten kaybeder. Saat menüde, sıra geçişinde, rehber kartı açıkken ve sekme gizliyken durur. Yapay zekânın düşünme süresi kendi saatinden düşer.
+- Satranç saati: 3 dk geri sayım (ek süre 0); süresi biten kaybeder. Saat menüde, yer seçiminde, sıra geçişinde ve sekme gizliyken durur. Yapay zekânın düşünme süresi kendi saatinden düşer.
 - Not: tek hamle + tur sınırsız kurallarda simülasyonda oyunların yarısı başa baş kilitleniyor; şimdilik bunu saat bitiriyor, dengeleyici bir mekanik bekleniyor.
 - Denge simülasyonla ayarlandı; bir sayıyı değiştirirsen yapay zekâya karşı yapay zekâ simülasyonuyla yeniden ölç.
 - Tüm sayılar src/config.js içinde; kodda sihirli sayı yok.

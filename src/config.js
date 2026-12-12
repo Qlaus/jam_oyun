@@ -10,19 +10,21 @@ export const CONFIG = {
   baseIncome: 2,     // her tur karelerden bağımsız gelen sabit kar
   incomeRate: 0.5,      // gelir = sahip olunan değerler toplamı × bu oran (aşağı yuvarlanır)
   meltOnAttack: 2,    // ezilen kar: saldırılan karenin değeri bu kadar düşer (en az minValue); döngüyü kırar
+  regrowAfter: 2,     // kar yeniden birikir: kare bu kadar tur aynı sahipte kalınca her tur +1, asıl değerine kadar
   minCost: 1,         // indirimle fiyat bunun altına inmez
   frozenFrontier: false, // açıksa rakibe komşu kareler gelir getirmez; simülasyonda Mavi'yi kayırdı (%88)
   startSnow: 5,
   secondPickerMovesFirst: true, // yazı turayı kaybeden (ikinci seçen) ilk hamleyi yapar
   secondPlayerBonus: 0, // ikinci oynayana ek başlangıç karı (simülasyonda 0 en dengelisi)
-  clock: { startSeconds: 180, incrementSeconds: 2, lowSeconds: 20 }, // satranç saati: 3 dk + hamle başı 2 sn; süresi biten kaybeder
+  clock: { startSeconds: 180, incrementSeconds: 0, lowSeconds: 20 }, // satranç saati: 3 dk geri sayım; süresi biten kaybeder
   winTiles: 33,       // 64 karenin yarısından fazlası
   valueNoise: 1,      // harita üretiminde değere eklenen ± rastgelelik
 
   playerNames: ['Mavi', 'Turuncu'],
   aiDelayMs: 600,     // yapay zekânın düşünme süresi (kendi saatinden düşer)
   switchDelayMs: 450, // hamleden sonra sıra geçmeden önce efektin görüneceği süre (saat durur)
-  ai: { valueWeight: 2, centerWeight: 1.5, attackValue: 1, costWeight: 0.35, startRadius: 2 },
+  // tileWeight: kare sayısının kendisi de değerli (33 kare kazandırır); urgentLead: rakip 33'e bu kadar yaklaşınca saldırı önceliği
+  ai: { valueWeight: 2, centerWeight: 1.5, attackValue: 1, costWeight: 0.35, startRadius: 2, tileWeight: 2, urgentGap: 8, urgentBonus: 6 },
 
   renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
 
