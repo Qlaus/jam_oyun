@@ -1,6 +1,6 @@
 // İlk oyun rehberi: oyundaki olaylara göre ilerleyen üç kısa adım.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-done';
+const STORAGE_KEY = 'kartopu-tutorial-v2'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
