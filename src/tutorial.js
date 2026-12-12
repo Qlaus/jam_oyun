@@ -1,11 +1,11 @@
 // İlk oyun rehberi: oyundaki olaylara göre ilerleyen üç kısa adım.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-v8'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
+const STORAGE_KEY = 'kartopu-tutorial-v9'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
   {
-    text: 'Önce yer seçimi: yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar. İlk seçen, ilk turunda 1 fazladan hamle ve 7 kar bonus alır.',
+    text: 'Önce yer seçimi: yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar. İlk seçen, ilk turunda 1 fazladan hamle ve 5 kar bonus alır.',
     advanceOn: 'pick',
   },
   {
@@ -15,11 +15,11 @@ const STEPS = [
   },
   {
     waitFor: 'myTurn',
-    text: 'Her tur 2 hamle yaparsın; hamlelerin bitince sıra kendiliğinden geçer. Her tur 4 kar gelir, harcamadığın kar birikir. Bir kareyi iki yandan sararsan ucuza alırsın. Erken bitirmek için “Turu bitir”.',
+    text: 'Her tur 2 hamle yaparsın; hamlelerin bitince sıra kendiliğinden geçer. Her tur 2 kar, artı her 5 karen için 1 kar gelir; harcamadığın kar birikir. Bir kareyi iki yandan sararsan ucuza alırsın. Erken bitirmek için “Turu bitir”.',
     button: 'Devam',
   },
   {
-    text: 'Rakibin karesine saldırabilirsin ama pahalıdır (değer + 5); kavgada kar ezilir, değeri 2 düşer; iki tur elinde kalan ezik kare her tur 1 geri birikir. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var, süren biterse kaybedersin!',
+    text: 'Rakibin karesine saldırabilirsin ama pahalıdır (değer + 10); kavgada kar ezilir, değeri 2 düşer; iki tur elinde kalan ezik kare her tur 1 geri birikir. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var, süren biterse kaybedersin!',
     button: 'Başlayalım',
   },
 ];

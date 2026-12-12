@@ -27,12 +27,11 @@ export function isFrozen(state, index) {
     .some(([r, c]) => state.board[tileIndex(r, c)].owner === 1 - owner);
 }
 
-// Gelir = taban gelir + sahip olunan (donmamış) karelerin değer toplamı × gelir oranı
+// Gelir = taban gelir + sahip olunan (donmamış) kare sayısı × kare başı gelir
 export function income(state, player) {
-  const total = state.board.reduce((sum, t, i) => (
-    sum + (t.owner === player && !isFrozen(state, i) ? t.value : 0)
-  ), 0);
-  return CONFIG.baseIncome + Math.floor(total * CONFIG.incomeRate);
+  // Gelir kare sayısına bağlı (değere değil: değer gelire katılınca enflasyon oluyordu)
+  const count = state.board.filter((t, i) => t.owner === player && !isFrozen(state, i)).length;
+  return CONFIG.baseIncome + Math.floor(count * CONFIG.tileIncome);
 }
 
 // Kurulum: ikinci başlangıç karesi ilkine değemez (çapraz dahil), aynı satır ya da sütunda olamaz

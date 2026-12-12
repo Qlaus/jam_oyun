@@ -4,13 +4,13 @@ export const CONFIG = {
   minValue: 1,
   maxValue: 5,
   claimExtra: 1,      // boş kare alma: değer + 1
-  attackExtra: 5,     // rakip karesine saldırı: değer + 5
+  attackExtra: 10,    // rakip karesine saldırı: değer + 10 (ucuz saldırı bitmeyen kavgaya yol açıyordu)
   actionsPerTurn: 2,  // her tur en fazla 2 hamle; hamleler bitince sıra otomatik geçer, harcanmayan kar birikir
-  secondMoverSnow: 7,  // ikinci oynayana ek başlangıç karı (fazladan hamleyi karşılar; simülasyonda 7 en dengelisi)
+  secondMoverSnow: 5,  // ikinci oynayana ek başlangıç karı (fazladan hamleyi karşılar; simülasyonda 5 en dengelisi)
   secondMoverExtra: 1, // ikinci oynayan ilk turunda bu kadar fazladan hamle yapar (ilk hamle avantajını dengeler)
   siegeDiscount: 1,   // kuşatma: ilk komşudan sonraki her komşu karen fiyatı bu kadar düşürür
-  baseIncome: 4,      // her tur gelen sabit kar
-  incomeRate: 0,      // gelire kare değerlerinin katkısı (simülasyonda 0 dışındaki her değer kavga döngüsüne yol açtı)
+  baseIncome: 2,      // her tur gelen taban kar
+  tileIncome: 0.2,    // sahip olunan her kare başına gelir, aşağı yuvarlanır (5 kare = +1)
   meltOnAttack: 2,    // ezilen kar: saldırılan karenin değeri bu kadar düşer (en az minValue); döngüyü kırar
   regrowAfter: 2,     // kar yeniden birikir: kare bu kadar tur aynı sahipte kalınca her tur +1, asıl değerine kadar
   minCost: 1,         // indirimle fiyat bunun altına inmez
@@ -26,7 +26,7 @@ export const CONFIG = {
   aiDelayMs: 600,     // yapay zekânın düşünme süresi (kendi saatinden düşer)
   switchDelayMs: 450, // hamleden sonra sıra geçmeden önce efektin görüneceği süre (saat durur)
   // tileWeight: kare sayısının kendisi de değerli (33 kare kazandırır); urgentLead: rakip 33'e bu kadar yaklaşınca saldırı önceliği
-  ai: { valueWeight: 0.5, centerWeight: 1.5, attackValue: 1, costWeight: 1.5, startRadius: 2, tileWeight: 4, urgentGap: 16, urgentBonus: 6 },
+  ai: { valueWeight: 0, centerWeight: 1.5, attackValue: 1, costWeight: 1, startRadius: 2, tileWeight: 4, urgentGap: 16, urgentBonus: 6 },
 
   renderMode: 'iso',  // 'iso' (izometrik) ya da 'flat' (düz kareler)
 
