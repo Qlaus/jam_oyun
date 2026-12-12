@@ -63,5 +63,6 @@ export function createGame(seed = randomSeed(), mode = 'ai') {
     winner: null,
     lastIncome: 0,
     actionsLeft: 1,
+    turnsPlayed: 0, // oyun aşamasında oynanan tur sayısı
   };
 }

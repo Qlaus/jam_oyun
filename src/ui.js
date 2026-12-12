@@ -41,6 +41,7 @@ export function updateBar(state, { aiThinking }) {
   label.style.background = playerColor(state.turn);
   label.style.color = CONFIG.colors.players[state.turn].text;
   $('snow').textContent = state.players[state.turn].snow;
+  $('actions').textContent = state.actionsLeft;
   $('tiles-0').textContent = countTiles(state, 0);
   $('tiles-1').textContent = countTiles(state, 1);
 }
@@ -67,6 +68,8 @@ export function updateInfo(state, hoverAction, { confirmHint = false, notice = '
     if (!enough) text += ' · kar yetmiyor';
     else if (confirmHint) text += ' · onaylamak için tekrar dokun';
     info.textContent = text;
+  } else if (state.turnsPlayed === 1 && state.actionsLeft > 0) {
+    info.textContent = `İkinci başlayan: bu tur ${state.actionsLeft} hamle ve +${CONFIG.secondMoverSnow} kar bonus`;
   } else {
     info.textContent = `Bu tur gelir: +${state.lastIncome} kar`;
   }
@@ -89,7 +92,7 @@ export function flashInfo() {
   info.classList.add('shake');
 }
 
-// "Pas geç" düğmesi sadece insan sırasında açık
+// "Turu bitir" düğmesi sadece insan sırasında açık
 export function setPassState(enabled) {
   $('pass').disabled = !enabled;
 }

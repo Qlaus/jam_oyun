@@ -118,7 +118,8 @@ export function startTurn(state) {
   regrow(state);
   state.lastIncome = income(state, state.turn);
   state.players[state.turn].snow += state.lastIncome;
-  state.actionsLeft = CONFIG.actionsPerTurn;
+  // İkinci oynayanın ilk turu (oyundaki 2. tur): fazladan hamle
+  state.actionsLeft = CONFIG.actionsPerTurn + (state.turnsPlayed === 1 ? CONFIG.secondMoverExtra : 0);
 }
 
 // Satranç saati: sıradaki oyuncunun süresinden düşer; süre biterse rakip kazanır
@@ -134,6 +135,7 @@ export function endTurn(state) {
   if (state.winner) return;
   if (state.phase === 'setup') { endSetupTurn(state); return; }
   state.players[state.turn].clockMs += CONFIG.clock.incrementSeconds * 1000;
+  state.turnsPlayed += 1;
   state.turn = 1 - state.turn;
   if (state.turn === 0) state.round += 1;
   state.lastAction = null;
@@ -152,6 +154,9 @@ function endSetupTurn(state) {
   state.phase = 'play';
   // Şu an sıra ikinci seçende; ayara göre ilk hamleyi o ya da ilk seçen yapar
   if (!CONFIG.secondPickerMovesFirst) state.turn = 1 - state.turn;
+  state.turnsPlayed = 0;
+  // İkinci oynayan fazladan hamlesini yapabilsin diye ek başlangıç karı alır
+  state.players[1 - state.turn].snow += CONFIG.secondMoverSnow;
   startTurn(state);
 }
 

@@ -41,7 +41,7 @@ export function scoreStart(state, action) {
 // noise > 0: puanlara rastgelelik katar (simülasyon ve ileride zorluk seviyesi için)
 export function chooseAction(state, noise = 0, rng = Math.random) {
   let best = null;
-  let bestScore = 0;
+  let bestScore = -Infinity; // yapılabilen hamle varsa sıra boşa geçmesin
   for (const action of getLegalActions(state)) {
     const base = action.type === 'start' ? scoreStart(state, action) : scoreAction(state, action);
     const score = base * (1 + noise * (rng() - 0.5));

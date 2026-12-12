@@ -142,7 +142,7 @@ function openMenu() {
   ui.showMenu((mode) => startGame(mode));
 }
 
-// Eylemi uygular, efekt ve sesi tetikler; uygulanamazsa false
+// Eylemi uygular, efekt ve sesi tetikler; hamle kalmadıysa sıra geçer, yapay zekâ kalanı oynar
 function perform(action, byHuman) {
   const player = state.turn;
   if (!applyAction(state, action)) return false;
@@ -152,7 +152,7 @@ function perform(action, byHuman) {
   if (action.type === 'attack') sounds.attack(); else sounds.claim();
   if (byHuman) notifyTutorial(action.type === 'start' ? 'pick' : 'capture');
   if (checkGameOver()) return true;
-  if (state.actionsLeft <= 0) scheduleSwitch();
+  if (state.actionsLeft <= 0 || getLegalActions(state).length === 0) scheduleSwitch(); else if (isAiTurn()) runAi();
   requestRender();
   return true;
 }
@@ -184,7 +184,7 @@ function finishTurn() {
   if (state.phase === 'play') notifyTutorial('myTurn');
 }
 
-// Yapay zekâ düşünür, tek hamlesini yapar; uygun hamle yoksa pas geçer
+// Yapay zekâ düşünür, bir hamle yapar (kalan hamle varsa perform yeniden çağırır); hamle yoksa turu bitirir
 function runAi() {
   if (aiRunning) return;
   aiRunning = true;

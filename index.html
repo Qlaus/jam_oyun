@@ -11,6 +11,7 @@
   <header id="bar">
     <span id="turn-label" class="pill">Sıra: Mavi</span>
     <span>Kar: <b id="snow">0</b></span>
+    <span>Hamle: <b id="actions">2</b></span>
     <span class="sep">|</span>
     <span class="score"><i class="dot blue"></i><b id="tiles-0">1</b> <span id="clock-0" class="clock">3:00</span></span>
     <span class="score"><i class="dot orange"></i><b id="tiles-1">1</b> <span id="clock-1" class="clock">3:00</span></span>
@@ -33,7 +34,7 @@
     <span id="info"></span>
     <div class="tools">
       <button id="mute" class="btn icon" aria-label="Sesi kapat">♪</button>
-      <button id="pass" class="btn">Pas geç</button>
+      <button id="pass" class="btn">Turu bitir</button>
     </div>
   </footer>
 
@@ -42,9 +43,9 @@
       <h1>Kartopu</h1>
       <p class="tagline">Kar toplayan büyür.</p>
       <ol class="rules">
-        <li><b>Yerini seç:</b> yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk hamleyi o yapar.</li>
-        <li><b>Kar topla:</b> her tur 2 kar + karelerinin değerinin yarısı kadar kar gelir. Harcamadığın kar birikir.</li>
-        <li><b>1 kare al:</b> satranç gibi her sırada tek hamle, sonra sıra kendiliğinden geçer. Etiketteki sayı fiyattır. İki yandan sardığın kare ucuzdur. Rakibin karesi pahalıdır ve kavgada kar ezilir: değeri 2 düşer, iki tur elinde kalırsa her tur 1 geri birikir.</li>
+        <li><b>Yerini seç:</b> yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar. İlk seçen, ilk turunda 1 fazladan hamle ve 7 kar bonus alır.</li>
+        <li><b>Kar topla:</b> her tur 4 kar gelir. Harcamadığın kar birikir.</li>
+        <li><b>2 kare al:</b> her tur 2 hamle; hamlelerin bitince sıra kendiliğinden geçer. Etiketteki sayı fiyattır. İki yandan sardığın kare ucuzdur. Rakibin karesi pahalıdır (değer + 5) ve kavgada kar ezilir: değeri 2 düşer, iki tur elinde kalırsa her tur 1 geri birikir.</li>
         <li><b>Kazan:</b> 33 kareye ulaş ya da rakibi sil. Herkesin 3 dakikası var; süresi biten kaybeder.</li>
       </ol>
       <div class="buttons">
