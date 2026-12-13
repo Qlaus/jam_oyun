@@ -47,7 +47,11 @@ export const CONFIG = {
   },
   flat: { gap: 3, margin: 16 },
 
-  effects: { riseMs: 420, riseHeight: 14, particleCount: 12, particleMs: 700, floatMs: 1100 },
+  // Hamle animasyonları: atış, gökten düşüş, yuvarlanma, değer geçişi, çarpma halkası, saldırı sarsıntısı (ms ve piksel)
+  effects: {
+    riseMs: 420, riseHeight: 14, particleCount: 12, particleMs: 700, floatMs: 1100,
+    throwMs: 380, dropMs: 460, rollMs: 480, tweenMs: 420, ringMs: 380, shakeMs: 280, shakePx: 6,
+  },
   audio: { volume: 0.18 },
 
   // Varsayılan renkler; oyun açılınca seçilen tema (src/themes.js) bunların üstüne yazar

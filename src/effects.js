@@ -1,10 +1,50 @@
-// Geçici görsel efektler (oyun durumu değildir): kare yükselmesi, kar parçacıkları, uçan yazılar.
+// Geçici görsel efektler (oyun durumu değildir): kare yükselmesi, kar parçacıkları, uçan yazılar,
+// fırlatılan kartopları, yükseklik geçişleri, çarpma halkaları ve sarsıntı.
 import { CONFIG } from './config.js';
 
 const FX = CONFIG.effects;
 const rises = [];     // { index, born, delay }
 const particles = []; // { index, vx, vy, born, color }
 const floaters = [];  // { index, text, color, born }
+const tweens = [];    // { index, from, to, born, ms } karenin değeri yavaşça değişir
+const ghosts = [];    // { index, owner, until } top çarpana kadar kare eski sahibinin renginde kalır
+const shots = [];     // { from, to, born, ms, kind: throw | drop | roll, player, big }
+const rings = [];     // { index, color, born } çarpma halkası
+let shake = null;     // { born } saldırıda tahta sarsılır
+
+const ease = (p) => 1 - Math.pow(1 - p, 3);
+export function addTween(index, from, to, born, ms) { if (from !== to) tweens.push({ index, from, to, born, ms: Math.max(1, ms) }); }
+export function addGhost(index, owner, until) { ghosts.push({ index, owner, until }); }
+export function addShot(shot) { shots.push(shot); }
+export function addRing(index, color, born) { rings.push({ index, color, born }); }
+export function addShake(born) { shake = { born }; }
+
+// Çizilecek değer: geçiş sürüyorsa aradaki değer
+export function displayValue(index, value, now) {
+  for (const t of tweens) {
+    if (t.index !== index || now - t.born >= t.ms) continue;
+    return now < t.born ? t.from : t.from + (t.to - t.from) * ease((now - t.born) / t.ms);
+  }
+  return value;
+}
+
+export function ghostOwner(index, owner, now) {
+  const g = ghosts.find((x) => x.index === index && now < x.until);
+  return g ? g.owner : owner;
+}
+
+const withT = (list, now, ms) => list.map((x) => ({ ...x, t: (now - x.born) / (x.ms || ms) })).filter((x) => x.t >= 0 && x.t < 1);
+export const activeShots = (now) => withT(shots, now);
+export const activeRings = (now) => withT(rings, now, FX.ringMs);
+
+// Sarsıntı: hızla sönen titreşim (piksel)
+export function shakeOffset(now) {
+  if (!shake) return [0, 0];
+  const p = (now - shake.born) / FX.shakeMs;
+  if (p < 0 || p >= 1) return [0, 0];
+  const amp = FX.shakePx * (1 - p);
+  return [Math.sin(p * 40) * amp, Math.cos(p * 33) * amp * 0.5];
+}
 
 export function addCapture(indices, color, now) {
   indices.forEach((index, k) => {
@@ -57,11 +97,18 @@ export function pruneEffects(now) {
   prune(rises, (r) => now - r.born - r.delay < FX.riseMs);
   prune(particles, (p) => now - p.born < FX.particleMs);
   prune(floaters, (f) => now - f.born < FX.floatMs);
-  return rises.length + particles.length + floaters.length > 0;
+  prune(tweens, (t) => now - t.born < t.ms);
+  prune(ghosts, (g) => now < g.until);
+  prune(shots, (x) => now - x.born < x.ms);
+  prune(rings, (r) => now - r.born < FX.ringMs);
+  if (shake && now - shake.born >= FX.shakeMs) shake = null;
+  return rises.length + particles.length + floaters.length + tweens.length + ghosts.length + shots.length + rings.length > 0 || !!shake;
 }
 
 export function clearEffects() {
   rises.length = 0;
   particles.length = 0;
   floaters.length = 0;
+  for (const list of [tweens, ghosts, shots, rings]) list.length = 0;
+  shake = null;
 }

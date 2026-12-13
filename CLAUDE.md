@@ -24,6 +24,7 @@ Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçi
 ## Görsel temalar
 - Temalar src/themes.js içinde: Kartopu (varsayılan; gündüz, kar kalesi tuğlaları, bereli kartopları, kartopu kare değeriyle büyür) ve Hediye Paketi (Noel teması: kurdeleli paketler, zencefilli kurabiye boş kareler, Noel topları, ışık zinciri).
 - Seçilen tema CONFIG.colors ve CONFIG.playerNames içine yerinde kopyalanır, arayüz renkleri CSS değişkenleriyle (--bg, --panel, --accent...) gelir. Menüden seçilir, localStorage 'kartopu-tema' ile hatırlanır.
+- Hamle animasyonları (src/movefx.js kurar, src/effects.js tutar, src/decor.js çizer): kare alma ve saldırıda komşu kendi karenden kavisli atış (Kartopu temasında kartopu, Hediye temasında dönen paket); kare top çarpınca renk değiştirir, çarpma halkası ve parçacık çıkar, ses çarpınca çalar. Saldırıda daha büyük atış, tahta sarsıntısı ve ezilen karın yavaşça çökmesi. Kar yuvarlamada top yerde yuvarlanıp büyür, kareler yavaşça alçalıp yükselir. Başlangıç seçiminde top gökten düşer. Süreler config.effects içinde; hareket azaltma tercihinde animasyon anında biter.
 - Sahne (gökyüzü, ağaçlar, yağan kar) src/scenery.js, kare süsleri ve ışık zinciri src/decor.js içinde. Kar yağarken tahta sürekli çizilir; hareket azaltma tercihi varsa animasyon durur.
 
 ## Kod kuralları

@@ -2,11 +2,11 @@
 import { CONFIG } from './config.js';
 import { getLegalActions, isFrozen } from './rules.js';
 import { rollsFrom, hoverActionFor } from './select.js';
-import { riseAmount, activeParticles, activeFloaters } from './effects.js';
+import { riseAmount, activeParticles, activeFloaters, activeShots, activeRings, displayValue, ghostOwner, shakeOffset } from './effects.js';
 import { fillPoly, shade, drawBadge, drawParticle, drawFloater } from './sprites.js';
 import { drawFlat, pickFlat, flatCenter } from './render2d.js';
 import { drawBackdrop } from './scenery.js';
-import { drawSides, drawTop, drawFront } from './decor.js';
+import { drawSides, drawTop, drawFront, drawShot, drawRing } from './decor.js';
 import { currentTheme } from './themes.js';
 
 const N = CONFIG.boardSize;
@@ -44,7 +44,7 @@ function tileHeight(L, state, row, col, view) {
   const index = row * N + col;
   const lift = isHovered(view, row, col) ? ISO.hoverLift : 0;
   const rise = riseAmount(index, view.now) * CONFIG.effects.riseHeight;
-  return (state.board[index].value * ISO.heightPerValue + lift + rise) * L.s;
+  return (displayValue(index, state.board[index].value, view.now) * ISO.heightPerValue + lift + rise) * L.s;
 }
 
 // Bir karenin prizma köşeleri (ekran koordinatı)
@@ -88,7 +88,9 @@ export function badgeColor(state, action) {
 
 function drawTile(ctx, L, state, row, col, view, C) {
   const index = row * N + col;
-  const tile = state.board[index];
+  const real = state.board[index];
+  const owner = ghostOwner(index, real.owner, view.now); // top çarpana kadar eski sahibi
+  const tile = owner === real.owner ? real : { ...real, owner, shield: false };
   const isHover = isHovered(view, row, col);
   const legal = C.legal.has(index);
   const p = prism(L, state, row, col, view);
@@ -128,7 +130,7 @@ function drawTile(ctx, L, state, row, col, view, C) {
   ctx.font = `bold ${Math.round(16 * L.s)}px ${currentTheme().font}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(tile.value), label.x, label.y);
+  ctx.fillText(String(Math.round(displayValue(index, tile.value, view.now))), label.x, label.y);
   return p;
 }
 
@@ -173,10 +175,12 @@ function drawIso(ctx, state, view, C) {
   };
   C.legal.forEach((a, index) => badgeAt(index, a));
   if (C.hoverAction) badgeAt(C.hoverAction.row * N + C.hoverAction.col, C.hoverAction);
-  drawEffects(ctx, view, L.s, (i) => [centers[i].cx, centers[i].cy]);
+  drawEffects(ctx, view, L.s, (i) => [centers[i].cx, centers[i].cy], L.tw);
 }
 
-function drawEffects(ctx, view, s, centerOf) {
+function drawEffects(ctx, view, s, centerOf, tw) {
+  for (const r of activeRings(view.now)) drawRing(ctx, r, centerOf(r.index), tw);
+  for (const sh of activeShots(view.now)) drawShot(ctx, sh, sh.from === null ? null : centerOf(sh.from), centerOf(sh.to), s, tw);
   for (const p of activeParticles(view.now)) {
     const [x, y] = centerOf(p.index);
     drawParticle(ctx, x, y, s, p);
@@ -225,13 +229,17 @@ function pickIso(x, y, state, view) {
 // Dışarıya açık arayüz: config'teki renderMode'a göre çizer ve kare bulur
 export function draw(ctx, state, view) {
   drawBackdrop(ctx, view);
+  const [dx, dy] = shakeOffset(view.now); // saldırıda tahta sarsılır
+  ctx.save();
+  ctx.translate(dx, dy);
   const C = buildContext(state, view);
   if (CONFIG.renderMode === 'flat') {
     drawFlat(ctx, state, view, C);
-    drawEffects(ctx, view, 1, (i) => flatCenter(view, i));
+    drawEffects(ctx, view, 1, (i) => flatCenter(view, i), 60);
   } else {
     drawIso(ctx, state, view, C);
   }
+  ctx.restore();
 }
 
 export function pick(x, y, state, view) {

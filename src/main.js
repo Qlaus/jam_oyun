@@ -7,7 +7,8 @@ import { chooseAction } from './ai.js';
 import { draw } from './render.js';
 import { setupInput } from './input.js';
 import { sounds, toggleMute } from './audio.js';
-import { addCapture, addFloater, pruneEffects, clearEffects } from './effects.js';
+import { addFloater, pruneEffects, clearEffects } from './effects.js';
+import { prepareMoveFx, playMoveFx } from './movefx.js';
 import { startTutorial, stopTutorial, notifyTutorial, isTutorialDone } from './tutorial.js';
 import { installDebug } from './debug.js';
 import * as ui from './ui.js';
@@ -139,13 +140,10 @@ function openMenu() {
 
 // Eylemi uygular, efekt ve sesi tetikler; hamle kalmadıysa sıra geçer, yapay zekâ kalanı oynar
 function perform(action, byHuman) {
-  const player = state.turn;
+  const move = prepareMoveFx(state, action);
   if (!applyAction(state, action)) return false;
-  const index = action.row * N + action.col;
-  addCapture([index], CONFIG.colors.players[player].top, now());
-  const tag = action.type === 'roll' ? `+${action.amount}` : action.cost > 0 ? `−${action.cost}` : '';
-  if (tag) addFloater(index, tag, CONFIG.colors.snow, now());
-  if (action.type === 'attack') sounds.attack(); else sounds.claim();
+  const impact = playMoveFx(move, state, now()); // ses top çarpınca çalar
+  setTimeout(action.type === 'attack' ? sounds.attack : sounds.claim, impact);
   if (byHuman) notifyTutorial(action.type === 'start' ? 'pick' : 'capture');
   if (checkGameOver()) return true;
   if (state.actionsLeft <= 0 || getLegalActions(state).length === 0) scheduleSwitch(); else if (isAiTurn()) runAi();

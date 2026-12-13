@@ -48,7 +48,7 @@ export const currentTheme = () => THEMES[currentKey];
 export const currentThemeKey = () => currentKey;
 
 // Hareket azaltma tercihi varsa kar yağmaz, ışıklar yanıp sönmez
-const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+export const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 export const isAnimated = () => !reducedMotion() && (currentTheme().decor.snow > 0 || currentTheme().decor.lights);
 
 export function loadThemeKey() {

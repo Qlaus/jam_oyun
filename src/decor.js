@@ -145,3 +145,75 @@ function cookie(ctx, p, index, pal, s) {
   }
   return { x: p.cx, y: p.cy, color: pal.text };
 }
+
+// Atışın t anındaki yeri: komşudan kavisli atış, gökten düşüş ya da yerde yuvarlanma
+function shotPos(shot, t, a, b, tw, s) {
+  if (shot.kind === 'drop') return [b[0], b[1] - (1 - t * t) * 320 * s];
+  const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+  return shot.kind === 'roll' ? [x, y] : [x, y - Math.sin(t * Math.PI) * tw * 0.7];
+}
+
+function ballShape(ctx, x, y, r, spin) {
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, '#FFFFFF');
+  g.addColorStop(1, '#BFD6EA');
+  disc(ctx, x, y, r, g);
+  ctx.strokeStyle = 'rgba(90, 130, 170, 0.45)';
+  ctx.lineWidth = Math.max(1, r * 0.15);
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.6, spin, spin + 1.6);
+  ctx.stroke();
+}
+
+function giftShape(ctx, x, y, r, spin, pal) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(spin);
+  ctx.fillStyle = pal.top;
+  ctx.fillRect(-r, -r, 2 * r, 2 * r);
+  ctx.fillStyle = pal.ribbon || '#F2C14E';
+  ctx.fillRect(-r * 0.2, -r, r * 0.4, 2 * r);
+  ctx.fillRect(-r, -r * 0.2, 2 * r, r * 0.4);
+  ctx.restore();
+}
+
+// Uçan top: Kartopu temasında kartopu, Hediye temasında dönen paket; yuvarlanan top yolda büyür
+export function drawShot(ctx, shot, a, b, s, tw) {
+  const t = shot.t;
+  const r = tw * (shot.big ? 0.2 : 0.15) * (shot.kind === 'roll' ? 0.8 + 0.6 * t : 1);
+  const ground = shot.kind === 'drop' ? b : mix(a, b, t);
+  ctx.globalAlpha = 0.25 * (shot.kind === 'drop' ? t : 1);
+  ctx.beginPath();
+  ctx.ellipse(ground[0], ground[1], r, r * 0.45, 0, 0, TAU);
+  ctx.fillStyle = '#000000';
+  ctx.fill();
+  // İz: arkada sönen küçük kar topakları
+  for (let k = 3; k >= 1; k--) {
+    const tt = t - k * 0.07;
+    if (tt <= 0 || shot.kind === 'roll') continue;
+    const [px, py] = shotPos(shot, tt, a, b, tw, s);
+    ctx.globalAlpha = 0.5 - k * 0.12;
+    disc(ctx, px, py - r * 0.5, r * (1 - k * 0.2), C.snow);
+  }
+  ctx.globalAlpha = 1;
+  const [x, y] = shotPos(shot, t, a, b, tw, s);
+  const spin = t * (shot.kind === 'roll' ? 9 : 5);
+  if (currentTheme().decor.top === 'gift' && shot.kind !== 'roll') giftShape(ctx, x, y - r * 0.5, r * 0.85, spin, C.players[shot.player]);
+  else ballShape(ctx, x, y - r * 0.6, r, spin);
+}
+
+// Çarpma halkası: karenin üstünde genişleyip sönen elips
+export function drawRing(ctx, ring, c, tw) {
+  const rx = tw * (0.12 + 0.42 * ring.t);
+  ctx.globalAlpha = 1 - ring.t;
+  ctx.strokeStyle = ring.color;
+  ctx.lineWidth = Math.max(1.5, tw * 0.035 * (1 - ring.t));
+  ctx.beginPath();
+  ctx.ellipse(c[0], c[1], rx, rx * 0.5, 0, 0, TAU);
+  ctx.stroke();
+  ctx.strokeStyle = C.snow;
+  ctx.beginPath();
+  ctx.ellipse(c[0], c[1], rx * 0.7, rx * 0.35, 0, 0, TAU);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
