@@ -1,7 +1,6 @@
 // Düz kare çizim (ilk sürüm görünümü). config.renderMode = 'flat' ile açılır.
 import { CONFIG } from './config.js';
 import { drawBadge, shade } from './sprites.js';
-import { isFrozen } from './rules.js';
 
 const N = CONFIG.boardSize;
 const COLORS = CONFIG.colors;
@@ -32,12 +31,6 @@ export function drawFlat(ctx, state, view, C) {
       const isHover = !!view.hover && view.hover.row === row && view.hover.col === col;
       ctx.fillStyle = pal.top;
       ctx.fillRect(x, y, s, s);
-      if (isFrozen(state, index)) {
-        ctx.globalAlpha = COLORS.frozenAlpha;
-        ctx.fillStyle = COLORS.background;
-        ctx.fillRect(x, y, s, s);
-        ctx.globalAlpha = 1;
-      }
       if (tile.shield) {
         ctx.strokeStyle = COLORS.shield;
         ctx.lineWidth = 2;

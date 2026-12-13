@@ -1,6 +1,6 @@
 // Kar sayacı, bilgi satırı, düğmeler, menü ve kazanan ekranı.
 import { CONFIG } from './config.js';
-import { countTiles } from './rules.js';
+import { countTiles, totalValue } from './rules.js';
 import { isMuted } from './audio.js';
 import { THEMES, applyTheme, currentThemeKey } from './themes.js';
 
@@ -41,7 +41,7 @@ export function updateBar(state, { aiThinking }) {
   label.textContent = aiThinking ? `${name} düşünüyor…` : (setup ? `${name} yer seçiyor` : `Sıra: ${name}`);
   label.style.background = playerColor(state.turn);
   label.style.color = CONFIG.colors.players[state.turn].text;
-  $('snow').textContent = state.players[state.turn].snow;
+  $('snow').textContent = totalValue(state, state.turn); // karelerindeki toplam kar
   $('actions').textContent = state.actionsLeft;
   $('tiles-0').textContent = countTiles(state, 0);
   $('tiles-1').textContent = countTiles(state, 1);
@@ -58,33 +58,36 @@ export function updateInfo(state, hoverAction, { confirmHint = false, notice = '
     info.textContent = 'Sıra rakibe geçiyor…';
   } else if (hoverAction && hoverAction.type === 'roll') {
     const to = state.board[hoverAction.row * CONFIG.boardSize + hoverAction.col].value;
-    info.textContent = `Kar yuvarla: ${hoverAction.amount} kar taşınır, değer ${to} → ${to + hoverAction.amount} (kar harcamaz)`;
-  } else if (rollFrom) {
-    info.textContent = 'Kar yuvarla: karı taşıyacağın komşu kareni seç (iptal için kareye tekrar tıkla)';
+    info.textContent = hoverAction.amount > 0
+      ? `Kar yuvarla: ${hoverAction.amount} kar taşınır, değer ${to} → ${to + hoverAction.amount}`
+      : 'Kar yuvarla: taşınacak kar yok (kaynakta 1 kalmalı, en fazla ' + CONFIG.rollCap + ')';
   } else if (hoverAction) {
-    const verb = hoverAction.type === 'claim' ? 'Boş kareyi al' : 'Rakibe saldır';
-    const enough = hoverAction.cost <= state.players[state.turn].snow;
-    let text = `${verb}: ${hoverAction.cost} kar`;
-    if (hoverAction.discount > 0) text += ` (kuşatma −${hoverAction.discount})`;
-    if (hoverAction.type === 'attack') {
-      const tile = state.board[hoverAction.row * CONFIG.boardSize + hoverAction.col];
-      const after = Math.max(CONFIG.minValue, tile.value - CONFIG.meltOnAttack);
-      if (after < tile.value) text += ` · kar ezilir: değer ${tile.value} → ${after}`;
-    }
-    if (!enough) text += ' · kar yetmiyor';
-    else if (confirmHint) text += ' · onaylamak için tekrar dokun';
-    info.textContent = text;
-  } else if (state.turnsPlayed === 1 && state.actionsLeft > 0) {
-    info.textContent = `İkinci başlayan: bu tur ${state.actionsLeft} hamle ve +${CONFIG.secondMoverSnow} kar bonus`;
+    info.textContent = captureText(state, hoverAction, confirmHint);
+  } else if (rollFrom) {
+    info.textContent = 'Seçili karen: komşu boş ya da rakip kareye tıkla (kare al), kendi karene tıkla (kar yuvarla); iptal için tekrar tıkla';
+  } else if (state.lastIncome > 0) {
+    info.textContent = `Bu tur ${state.lastIncome} karen 1 kar doldu (asıl değerine kadar)`;
   } else {
-    info.textContent = `Bu tur gelir: +${state.lastIncome} kar`;
+    info.textContent = 'Kendi kareni seç, sonra komşu kareye tıkla; ya da doğrudan hedefe tıkla';
   }
+}
+
+// Kare alma bilgisi: hangi kareden ne kadar ödenir, yeni kare kaç olur
+function captureText(state, a, confirmHint) {
+  const from = state.board[a.fromRow * CONFIG.boardSize + a.fromCol].value;
+  const verb = a.type === 'claim' ? 'Boş kareyi al' : 'Rakibe saldır';
+  let text = `${verb}: ${from} karlık kareden ${a.cost} öde`;
+  if (a.discount > 0) text += ` (kuşatma −${a.discount})`;
+  if (a.amount >= CONFIG.minValue) text += ` → yeni kare ${a.amount}, kaynakta ${CONFIG.minValue} kalır`;
+  else text += ` · kar yetmiyor (kaynakta en az ${a.cost + 2} kar gerek)`;
+  if (a.amount >= CONFIG.minValue && confirmHint) text += ' · onaylamak için tekrar dokun';
+  return text;
 }
 
 // Kurulumda bilgi satırı: kimin seçtiği ve kural
 function setupHint(state, hoverAction) {
   const me = state.players[state.turn].name;
-  if (hoverAction) return `Başlangıç karesi: değeri ${state.board[hoverAction.row * CONFIG.boardSize + hoverAction.col].value}`;
+  if (hoverAction) return `Başlangıç karesi: ${Math.max(CONFIG.startValue, state.board[hoverAction.row * CONFIG.boardSize + hoverAction.col].value)} karla başlarsın`;
   const first = state.turn === state.coinWinner;
   if (first) return `Yazı turayı ${me} kazandı: ilk başlangıç karesini seçiyor`;
   return `${me}: rakibe değmeyen, aynı satır ve sütunda olmayan bir kare seç; ilk hamle senin`;

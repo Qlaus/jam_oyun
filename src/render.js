@@ -1,7 +1,7 @@
 // İzometrik düşük poligon çizim. Durumu sadece okur, değiştirmez.
 import { CONFIG } from './config.js';
-import { getLegalActions, isFrozen } from './rules.js';
-import { rollsFrom, hoverActionFor } from './select.js';
+import { canPerform } from './rules.js';
+import { movesFrom, bestActions, hoverActionFor } from './select.js';
 import { riseAmount, activeParticles, activeFloaters, activeShots, activeRings, displayValue, ghostOwner, shakeOffset } from './effects.js';
 import { fillPoly, shade, drawBadge, drawParticle, drawFloater } from './sprites.js';
 import { drawFlat, pickFlat, flatCenter } from './render2d.js';
@@ -72,17 +72,19 @@ function buildContext(state, view) {
   const legal = new Map();
   let hoverAction = null;
   if (view.showLegal && !state.winner) {
-    // Yuvarlama kaynağı seçiliyse sadece hedefler, değilse kare alma/saldırı vurgulanır
-    const actions = view.rollFrom ? rollsFrom(state, view.rollFrom) : getLegalActions(state).filter((a) => a.type !== 'roll');
+    // Kaynak seçiliyse ondan yapılabilenler, değilse her hedefin en iyi kare alması vurgulanır
+    const actions = view.rollFrom ? movesFrom(state, view.rollFrom) : bestActions(state);
     for (const a of actions) legal.set(a.row * N + a.col, a);
     hoverAction = hoverActionFor(state, view.hover, view.rollFrom);
   }
-  return { legal, hoverAction };
+  // Kaynak kare: seçilen ya da fare üzerindeki hamlenin kullanacağı kendi karen
+  const source = view.rollFrom || (hoverAction && hoverAction.fromRow !== undefined ? { row: hoverAction.fromRow, col: hoverAction.fromCol } : null);
+  return { legal, hoverAction, source };
 }
 
 // Etiket rengi: kar yetiyorsa sıradaki oyuncunun açık tonu, yetmiyorsa soluk
 export function badgeColor(state, action) {
-  const affordable = action.cost <= state.players[state.turn].snow;
+  const affordable = canPerform(state, action) || state.actionsLeft <= 0;
   return affordable ? shade(COLORS.players[state.turn].top, 0.4) : '#7F98AD';
 }
 
@@ -104,18 +106,12 @@ function drawTile(ctx, L, state, row, col, view, C) {
   fillPoly(ctx, topFace, pal.top);
   fillPoly(ctx, [p.top, p.bottom, p.left], shade(pal.top, ISO.faceShade));
   fillPoly(ctx, [p.top, p.right, p.bottom], shade(pal.top, -ISO.faceShade));
-  // Donmuş sınır (ayar açıksa): gelir getirmeyen kare soluk görünür
-  if (isFrozen(state, index)) {
-    ctx.globalAlpha = COLORS.frozenAlpha;
-    fillPoly(ctx, [p.top, p.right, p.gRight, p.gBottom, p.gLeft, p.left], COLORS.background);
-    ctx.globalAlpha = 1;
-  }
   // Tema süsü (kar kapağı, kartopu, hediye...); sayının yerini ve rengini verir
   const label = drawTop(ctx, p, tile, index, pal, L.s, L.tw);
   // Taze kar kalkanı: saldırıyla yeni alınmış, rakip bu tur dokunamaz (iç çerçeve)
   if (tile.shield) strokeInset(ctx, p, L.s);
-  // Yuvarlama kaynağı: seçilen kendi karen açık renkle boyanır
-  if (view.rollFrom && view.rollFrom.row === row && view.rollFrom.col === col) {
+  // Kaynak kare: hamlenin karını verecek kendi karen açık renkle boyanır
+  if (C.source && C.source.row === row && C.source.col === col) {
     ctx.globalAlpha = COLORS.hoverAlpha;
     fillPoly(ctx, topFace, COLORS.shield);
     ctx.globalAlpha = 1;

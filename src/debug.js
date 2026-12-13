@@ -18,7 +18,12 @@ export function installDebug({ getState, setState, startGame, requestRender }) {
         requestRender();
       }
     },
-    giveSnow(amount = 10, player = getState().turn) { getState().players[player].snow += amount; requestRender(); },
+    // Kar ver: oyuncunun en karlı karesine eklenir (değer modelinde kar karelerde durur)
+    giveSnow(amount = 10, player = getState().turn) {
+      const own = getState().board.filter((t) => t.owner === player);
+      if (own.length) own.reduce((a, b) => (b.value > a.value ? b : a)).value += amount;
+      requestRender();
+    },
     setValue(row, col, value) { getState().board[row * N + col].value = value; requestRender(); },
     setOwner(row, col, owner) { getState().board[row * N + col].owner = owner; requestRender(); },
     setClock(seconds, player = getState().turn) { getState().players[player].clockMs = seconds * 1000; requestRender(); },

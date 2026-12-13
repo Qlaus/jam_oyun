@@ -51,9 +51,8 @@ export function createGame(seed = randomSeed(), mode = 'ai') {
     seed,
     mode, // 'ai' ya da 'pvp'
     board,
-    players: CONFIG.playerNames.map((name, i) => ({
+    players: CONFIG.playerNames.map((name) => ({
       name,
-      snow: CONFIG.startSnow + (i === 1 ? CONFIG.secondPlayerBonus : 0),
       clockMs: CONFIG.clock.startSeconds * 1000, // kalan süre
     })),
     phase: 'setup', // 'setup': başlangıç kareleri seçiliyor, 'play': oyun
@@ -61,7 +60,7 @@ export function createGame(seed = randomSeed(), mode = 'ai') {
     turn: coinWinner, // sırası gelen oyuncu (0 Mavi, 1 Turuncu)
     round: 1,
     winner: null,
-    lastIncome: 0,
+    lastIncome: 0, // bu tur dolan kare sayısı
     actionsLeft: 1,
     turnsPlayed: 0, // oyun aşamasında oynanan tur sayısı
   };

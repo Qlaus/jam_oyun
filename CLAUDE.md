@@ -2,24 +2,21 @@
 
 Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçiriyor. Web tabanlı, düz HTML + CSS + JavaScript, derleme yok.
 
-## Oyun kuralları
-- Tahta 8x8, her karenin kar değeri 1-5, harita simetrik ve seed'li üretilir.
-- Başlangıç yeri seçilir: yazı turayı kazanan ilk kareyi seçer; diğeri ona değmeyen (çapraz dahil), aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar (secondPickerMovesFirst). İkinci oynayan (ilk seçen) ilk turunda 1 fazladan hamle (secondMoverExtra) ve 3 kar bonus (secondMoverSnow) alır. Herkes 1 kare ve 5 karla başlar; yer seçerken saat işlemez.
-- Gelir kare sayısına bağlı: her tur 2 + taban(kare sayısı × 0,4) kar (baseIncome, tileIncome). Harcanmayan kar birikir. Gelire kare değeri katmak enflasyon yaptı; ucuz saldırının geri al-ver döngüsünü taze kar kalkanı keser; gelir 0,4 ve saldırı değer + 5 iken simülasyonda oyunların sadece %62'si bitiyor, saldırı %84 (döngü geri geliyor); gelir 0,3 ile saldırı + 5 %100 bitiyor, medyan 28 tur.
-- Her tur 2 hamle (kare alma, saldırı ya da kar yuvarlama); hamleler bitince ya da alınacak kare kalmayınca sıra kendiliğinden geçer. "Turu bitir" ile erken bitirilir.
-- Boş komşu kareyi alma maliyeti = kare değeri + 1. Rakip komşu karesine saldırı = kare değeri + 5. Fethedilen kare o tur gelir getirmez.
-- Kuşatma: hedefe ilk komşuluktan sonraki her komşu kare fiyatı 1 düşürür (en az 1).
-- Ezilen kar: saldırıyla alınan karenin değeri 2 düşer (en az 1). Kar yeniden birikir: kare 2 tur aynı sahipte kalınca her tur +1, asıl değerine (base) kadar. Böylece ucuz 1'leri toplayarak 33 kare yapılamaz.
-- Taze kar kalkanı (freshShield): saldırıyla alınan kareye rakip bir sonraki turunda saldıramaz; kalkan sahibinin sırası gelince kalkar. Tahtada iç çerçeveyle görünür. Kalkansız ucuz saldırı bitmeyen geri al-ver döngüsüne yol açıyordu.
-- Kar yuvarla (rollEnabled): kendi karene, sonra komşu (kenar) kendi karene tıkla; karın tamamı taşınır (kaynakta 1 kalır, hedef en fazla rollCap 8). 1 hamle, kar harcamaz. Asıl değer (base) de taşınır, böylece boşalan kare yeniden dolup kar yoktan var olmaz. Gelir 0,2 iken yuvarlayan yapay zekâ yuvarlamayana karşı %57 kazanıyordu; gelir 0,4 ile başa baş (75/75).
-- Yapay zekâ bir adım ileri bakar (src/aieval.js): her eylemi ve turu bitirmeyi durum kopyasında dener, konumu kare farkı, gelir, kar, büyüme imkânı ve saldırıya açık kareler üzerinden puanlar. Saldırı + 5 iken 'en ucuz' ve 'yayılmacı' tarzları hep yener; 'sadece saldırı'ya karşı 200 oyunun 91'i bitmez.
-- Ayar (varsayılan kapalı): donmuş sınır, rakibe komşu kareler gelir getirmez.
-- Kazanma: 33+ kare ya da rakibin karesi kalmaması. Tur sınırı yok.
-- Satranç saati: 3 dk geri sayım (ek süre 0); süresi biten kaybeder. Saat menüde, yer seçiminde, sıra geçişinde ve sekme gizliyken durur. Yapay zekânın düşünme süresi kendi saatinden düşer.
-- Simülasyon (yapay zekâ vs yapay zekâ, 300 oyun, gelir 0,4, saldırı + 5): %62 bitiyor, medyan 34 tur, ilk hamleyi yapan %44 kazanıyor; hamlelerin %84'ü saldırı, %3'ü yuvarlama. (Saldırı + 7 iken %100 bitiyor, medyan 26 tur.) Simülasyon her turda hamle hakkı bitene ya da yapay zekâ turu bitirene kadar oynatmalı (eskiden tura 1 hamle oynatan bir hata vardı).
-- Denge simülasyonla ayarlandı; bir sayıyı değiştirirsen yapay zekâya karşı yapay zekâ simülasyonuyla yeniden ölç.
-- Tüm sayılar src/config.js içinde; kodda sihirli sayı yok.
-- Açık kural sorunları ve ölçümler NOTLAR.md içinde; kural değiştirmeden önce oraya bak.
+## Oyun kuralları (değer modeli, dal claude/deger-modeli)
+- Bu dalda kar parası yok: kar karelerin içinde durur (karenin değeri = içindeki kar). Ana dal (claude/jolly-darwin-aqooia) eski gelir modelini tutar.
+- Tahta 8x8, her karenin asıl değeri (base) 1-5, harita simetrik ve seed'li üretilir.
+- Başlangıç yeri seçilir: yazı turayı kazanan ilk kareyi seçer; diğeri ona değmeyen (çapraz dahil), aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar. Başlangıç karesinde en az 6 kar olur (startValue). İkinci oynayana bonus yok (secondMoverValue 0, secondMoverExtra 0): simülasyonda ilk hamleyi yapan %45 kazanıyor.
+- Kare alma (boş ya da rakip, aynı kural): kendi karenden komşu (kenar) kareye. Hedefin değeri kadar kar ödenir (kuşatma: ilk komşudan sonraki her komşu kare bedeli 1 düşürür, en az 1), kaynakta 1 kalır, kalan kar yeni kareye geçer; kalan en az 1 olmalı. Örnek: 6 → 3 alırsa kaynak 1, yeni kare 2.
+- Kar yuvarla: kendi karenden komşu kendi karene karın tamamı taşınır (kaynakta 1 kalır, hedef en fazla rollCap 8). Asıl değer taşınmaz.
+- Büyüme: asıl değerinin altındaki kendi kareler her tur 1 dolar (regrowAfter 1). Yeni kar yalnız buradan gelir; çok kare = çok dolum. Rulo ve kare alma kaynağı boşaltır, boşalan kare yeniden dolar.
+- Taze kar kalkanı: saldırıyla alınan kareye rakip bir sonraki turunda saldıramaz. Kalkansız %88 bitiyor, aynı kare 65 kez el değiştiriyor.
+- Her tur 2 hamle (kare alma ya da yuvarlama); hamleler bitince ya da yapılacak hamle kalmayınca sıra kendiliğinden geçer. "Turu bitir" ile erken bitirilir.
+- Tıklama: kendi kareni seç, sonra komşu kareye tıkla (boş/rakip: kare al, kendi: yuvarla). Kaynak seçmeden hedefe tıklarsan en çok kar taşıyacak komşu karen kullanılır.
+- Kazanma: 33+ kare ya da rakibin karesi kalmaması. Satranç saati 3 dk.
+- Yapay zekâ bir adım ileri bakar (src/aieval.js): kare farkı, dolacak kare sayısı, toplam kar, alınabilir boş kareler ve rakibin alabileceği kareler. 'Sadece saldırı'ya 64/36, yuvarlamayan tarzların hepsine ~%95+ kazanır; yuvarlamak bu modelin özü.
+- Simülasyon (yapay zekâ vs yapay zekâ, 300 oyun): %100 bitiyor, medyan 43 tur, ilk hamle %45, saldırı %36, yuvarlama %34. Oyun uzun: 3 dakikalık saatle insan için hamle başına ~2 sn kalıyor.
+- Denge simülasyonla ayarlandı; bir sayıyı değiştirirsen yapay zekâya karşı yapay zekâ simülasyonuyla yeniden ölç. Simülasyon her turda hamle hakkı bitene ya da yapay zekâ turu bitirene kadar oynatmalı.
+- Tüm sayılar src/config.js içinde; kodda sihirli sayı yok. Açık sorunlar NOTLAR.md içinde.
 
 ## Görsel temalar
 - Temalar src/themes.js içinde: Kartopu (varsayılan; gündüz, kar kalesi tuğlaları, bereli kartopları, kartopu kare değeriyle büyür) ve Hediye Paketi (Noel teması: kurdeleli paketler, zencefilli kurabiye boş kareler, Noel topları, ışık zinciri).

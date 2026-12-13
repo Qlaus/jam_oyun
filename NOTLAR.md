@@ -22,3 +22,11 @@ Yapay zekâ vs yapay zekâ, 300 oyun (aralık 2026):
 
 ## 3. Alternatif: tur başına 3 hamle
 - Saldırı + 4, gelir 0,4, 3 hamle: %100 biter, medyan 22 tur, saldırı %33, yuvarlama %29, ilk hamle %44 (kaba deneme). İkinci oynayanın bonusu yeniden ayarlanmalı.
+
+## 4. Değer modeli (dal claude/deger-modeli)
+- Kar parası yok; kare alırken hedefin değeri kaynaktan ödenir, kalan yeni kareye geçer; kareler asıl değerine kadar dolar.
+- 300 oyun: %100 biter, medyan 43 tur (uzun), ilk hamle %45, saldırı %36, yuvarlama %34.
+- İkinci oynayan bonusu: +2 kar ve +1 hamle ile ilk hamle %33; bonus yokken %45-50.
+- startValue 5 ile oyunların %82'si biter (başlangıçta hamle yok, pas %53); 6-8 arası fark yok.
+- Kalkansız %88 biter. Kuşatma indirimi 0 iken 51 tur.
+- Açık soru: oyun uzun (43 tur). Saat 3 dk iken insana hamle başına ~2 sn düşüyor; saati uzatmak ya da dolumu hızlandırmak (her tur +2) denenebilir.

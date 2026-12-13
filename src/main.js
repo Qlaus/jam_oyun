@@ -101,13 +101,9 @@ function checkGameOver() {
   return true;
 }
 
-// Tur başı: gelir ve yeniden biriken kar uçan yazıyla gösterilir
+// Tur başı: yeniden dolan kareler uçan yazıyla gösterilir
 function announceTurn() {
-  const anchor = state.board.findIndex((t) => t.owner === state.turn);
-  for (const i of state.lastGrown || []) addFloater(i, '+1', CONFIG.colors.snow, now());
-  if (anchor >= 0 && state.lastIncome > 0) {
-    addFloater(anchor, `+${state.lastIncome} kar`, CONFIG.colors.players[state.turn].top, now());
-  }
+  for (const i of state.lastGrown || []) addFloater(i, '+1', CONFIG.colors.snow, now()); // dolan kareler
   sounds.turn();
   requestRender();
 }

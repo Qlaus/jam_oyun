@@ -1,29 +1,29 @@
 // İlk oyun rehberi: oyundaki olaylara göre ilerleyen kısa adımlar.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-v11'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
+const STORAGE_KEY = 'kartopu-tutorial-v12'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
   {
-    text: 'Önce yer seçimi: yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar. İlk seçen, ilk turunda 1 fazladan hamle ve 3 kar bonus alır.',
+    text: 'Önce yer seçimi: yazı turayı kazanan ilk başlangıç karesini seçer. Diğeri ona değmeyen, aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar. Başlangıç karende 6 kar olur.',
     advanceOn: 'pick',
   },
   {
     waitFor: 'myTurn',
-    text: 'Şimdi kare al: parlayan karelerden birine tıkla, etiketteki sayı karenin fiyatı (kar).',
+    text: 'Kar karelerde durur. Kare al: parlayan bir kareye tıkla. Hedefin değeri kadar kar en güçlü komşu karenden ödenir; orada 1 kalır, kalan kar yeni kareye geçer.',
     advanceOn: 'capture',
   },
   {
     waitFor: 'myTurn',
-    text: 'Her tur 2 hamle yaparsın; hamlelerin bitince sıra kendiliğinden geçer. Her tur 2 kar, artı her 5 karen için 2 kar gelir; harcamadığın kar birikir. Bir kareyi iki yandan sararsan ucuza alırsın. Erken bitirmek için “Turu bitir”.',
+    text: 'Her tur 2 hamle yaparsın; hamlelerin bitince sıra kendiliğinden geçer. Asıl değerinin altındaki karelerin her tur 1 dolar: çok karen = çok kar. Bir kareyi iki yandan sararsan ucuza alırsın.',
     button: 'Devam',
   },
   {
-    text: 'Kar yuvarla: kendi karene tıkla, sonra komşu kendi karene tıkla; kar oraya taşınır (1 hamle, kar harcamaz, en fazla 8). Rakibe bakan sınırını böyle tahkim edersin.',
+    text: 'Kar yuvarla: kendi karene tıkla, sonra komşu kendi karene tıkla; kar oraya taşınır (en fazla 8). Uzaktaki karını sınıra böyle getirirsin; yuvarlamadan kazanmak zor.',
     button: 'Devam',
   },
   {
-    text: 'Rakibin karesine saldırabilirsin (değer + 5); kavgada kar ezilir, değeri 2 düşer. Saldırıyla aldığın kare çerçeveli görünür: rakip onu bir sonraki turunda geri alamaz. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var!',
+    text: 'Rakibin karesine de aynı kuralla saldırırsın. Saldırıyla aldığın kare çerçeveli görünür: rakip onu bir sonraki turunda geri alamaz. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var!',
     button: 'Başlayalım',
   },
 ];

@@ -1,7 +1,6 @@
 // Hamle animasyonlarını kurar: eylemden önceki kareyi okur, eylemden sonra efektleri sıraya koyar.
 // Oyun durumunu değiştirmez; sadece effects.js listelerine ekler.
 import { CONFIG } from './config.js';
-import { neighbors } from './rules.js';
 import * as fx from './effects.js';
 import { reducedMotion } from './themes.js';
 
@@ -11,12 +10,7 @@ const FX = CONFIG.effects;
 // Eylemden önce: hedefin eski sahibi ve değeri, topun çıkacağı kaynak kare
 export function prepareMoveFx(state, action) {
   const index = action.row * N + action.col;
-  let from = null;
-  if (action.type === 'roll') from = action.fromRow * N + action.fromCol;
-  else if (action.type !== 'start') {
-    const n = neighbors(action.row, action.col).find(([r, c]) => state.board[r * N + c].owner === state.turn);
-    if (n) from = n[0] * N + n[1];
-  }
+  const from = action.type === 'start' ? null : action.fromRow * N + action.fromCol;
   const tile = state.board[index];
   return {
     index, from, type: action.type, player: state.turn, cost: action.cost, amount: action.amount,
@@ -42,10 +36,11 @@ export function playMoveFx(m, state, now) {
   const ms = quick ? 0 : kind === 'drop' ? FX.dropMs : FX.throwMs;
   if (!quick) fx.addShot({ from: m.from, to: m.index, born: now, ms, kind, player: m.player, big: m.type === 'attack' });
   fx.addGhost(m.index, m.owner, now + ms);
+  if (m.from !== null) fx.addTween(m.from, m.fromValue, state.board[m.from].value, now, quick ? 0 : FX.throwMs); // kaynağın karı atışla gider
   fx.addTween(m.index, m.value, value, now + ms, quick ? 0 : FX.tweenMs); // saldırıda ezilen kar yavaşça çöker
   fx.addCapture([m.index], color, now + ms);
   if (!quick) fx.addRing(m.index, color, now + ms);
   if (m.type === 'attack' && !quick) fx.addShake(now + ms);
-  if (m.cost > 0) fx.addFloater(m.index, `−${m.cost}`, CONFIG.colors.snow, now + ms);
+  if (m.cost > 0) fx.addFloater(m.from === null ? m.index : m.from, `−${m.cost}`, CONFIG.colors.snow, now); // bedel kaynaktan düşer
   return ms;
 }
