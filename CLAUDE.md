@@ -5,18 +5,18 @@ Game jam teması "kartopu". 8x8 ızgarada iki taraf kar toplayıp kare ele geçi
 ## Oyun kuralları
 - Tahta 8x8, her karenin kar değeri 1-5, harita simetrik ve seed'li üretilir.
 - Başlangıç yeri seçilir: yazı turayı kazanan ilk kareyi seçer; diğeri ona değmeyen (çapraz dahil), aynı satır ve sütunda olmayan bir kare seçer ve ilk turu o oynar (secondPickerMovesFirst). İkinci oynayan (ilk seçen) ilk turunda 1 fazladan hamle (secondMoverExtra) ve 3 kar bonus (secondMoverSnow) alır. Herkes 1 kare ve 5 karla başlar; yer seçerken saat işlemez.
-- Gelir kare sayısına bağlı: her tur 2 + taban(kare sayısı × 0,2) kar (baseIncome, tileIncome). Harcanmayan kar birikir. Gelire kare değeri katmak enflasyon yaptı; ucuz saldırının geri al-ver döngüsünü taze kar kalkanı keser.
+- Gelir kare sayısına bağlı: her tur 2 + taban(kare sayısı × 0,4) kar (baseIncome, tileIncome). Harcanmayan kar birikir. Gelire kare değeri katmak enflasyon yaptı; ucuz saldırının geri al-ver döngüsünü taze kar kalkanı keser; gelir 0,4 iken saldırı değer + 6 ya da daha ucuzsa döngü geri geliyor (oyunların %90'ı ya da azı biter).
 - Her tur 2 hamle (kare alma, saldırı ya da kar yuvarlama); hamleler bitince ya da alınacak kare kalmayınca sıra kendiliğinden geçer. "Turu bitir" ile erken bitirilir.
-- Boş komşu kareyi alma maliyeti = kare değeri + 1. Rakip komşu karesine saldırı = kare değeri + 4. Fethedilen kare o tur gelir getirmez.
+- Boş komşu kareyi alma maliyeti = kare değeri + 1. Rakip komşu karesine saldırı = kare değeri + 7. Fethedilen kare o tur gelir getirmez.
 - Kuşatma: hedefe ilk komşuluktan sonraki her komşu kare fiyatı 1 düşürür (en az 1).
 - Ezilen kar: saldırıyla alınan karenin değeri 2 düşer (en az 1). Kar yeniden birikir: kare 2 tur aynı sahipte kalınca her tur +1, asıl değerine (base) kadar. Böylece ucuz 1'leri toplayarak 33 kare yapılamaz.
 - Taze kar kalkanı (freshShield): saldırıyla alınan kareye rakip bir sonraki turunda saldıramaz; kalkan sahibinin sırası gelince kalkar. Tahtada iç çerçeveyle görünür. Kalkansız ucuz saldırı bitmeyen geri al-ver döngüsüne yol açıyordu.
-- Kar yuvarla (rollEnabled): kendi karene, sonra komşu (kenar) kendi karene tıkla; karın tamamı taşınır (kaynakta 1 kalır, hedef en fazla rollCap 8). 1 hamle, kar harcamaz. Asıl değer (base) de taşınır, böylece boşalan kare yeniden dolup kar yoktan var olmaz. Simülasyonda yuvarlayan yapay zekâ yuvarlamayana karşı %57 kazanıyor.
-- Yapay zekâ bir adım ileri bakar (src/aieval.js): her eylemi ve turu bitirmeyi durum kopyasında dener, konumu kare farkı, gelir, kar, büyüme imkânı ve saldırıya açık kareler üzerinden puanlar. 'En ucuz' tarza %84, 'yayılmacı'ya %98, 'sadece saldırı'ya %53 kazanır.
+- Kar yuvarla (rollEnabled): kendi karene, sonra komşu (kenar) kendi karene tıkla; karın tamamı taşınır (kaynakta 1 kalır, hedef en fazla rollCap 8). 1 hamle, kar harcamaz. Asıl değer (base) de taşınır, böylece boşalan kare yeniden dolup kar yoktan var olmaz. Gelir 0,2 iken yuvarlayan yapay zekâ yuvarlamayana karşı %57 kazanıyordu; gelir 0,4 ile başa baş (75/75).
+- Yapay zekâ bir adım ileri bakar (src/aieval.js): her eylemi ve turu bitirmeyi durum kopyasında dener, konumu kare farkı, gelir, kar, büyüme imkânı ve saldırıya açık kareler üzerinden puanlar. 'En ucuz' tarza %98, 'yayılmacı'ya %99, 'sadece saldırı'ya %54 kazanır.
 - Ayar (varsayılan kapalı): donmuş sınır, rakibe komşu kareler gelir getirmez.
 - Kazanma: 33+ kare ya da rakibin karesi kalmaması. Tur sınırı yok.
 - Satranç saati: 3 dk geri sayım (ek süre 0); süresi biten kaybeder. Saat menüde, yer seçiminde, sıra geçişinde ve sekme gizliyken durur. Yapay zekânın düşünme süresi kendi saatinden düşer.
-- Simülasyon (yapay zekâ vs yapay zekâ, 300 oyun): %100 bitiyor, medyan 36 tur, ilk hamleyi yapan %45 kazanıyor; hamlelerin %29'u saldırı, %32'si yuvarlama. Simülasyon her turda hamle hakkı bitene ya da yapay zekâ turu bitirene kadar oynatmalı (eskiden tura 1 hamle oynatan bir hata vardı).
+- Simülasyon (yapay zekâ vs yapay zekâ, 300 oyun): %100 bitiyor, medyan 26 tur, ilk hamleyi yapan %43 kazanıyor; hamlelerin %32'si saldırı, %15'i yuvarlama. Simülasyon her turda hamle hakkı bitene ya da yapay zekâ turu bitirene kadar oynatmalı (eskiden tura 1 hamle oynatan bir hata vardı).
 - Denge simülasyonla ayarlandı; bir sayıyı değiştirirsen yapay zekâya karşı yapay zekâ simülasyonuyla yeniden ölç.
 - Tüm sayılar src/config.js içinde; kodda sihirli sayı yok.
 

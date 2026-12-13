@@ -4,13 +4,13 @@ export const CONFIG = {
   minValue: 1,
   maxValue: 5,
   claimExtra: 1,      // boş kare alma: değer + 1
-  attackExtra: 4,     // rakip karesine saldırı: değer + 4 (kalkan geri al-ver döngüsünü kestiği için ucuz olabilir)
+  attackExtra: 7,     // rakip karesine saldırı: değer + 7 (gelir 0,4 iken daha ucuzu geri al-ver döngüsüne giriyor)
   actionsPerTurn: 2,  // her tur en fazla 2 hamle; hamleler bitince sıra otomatik geçer, harcanmayan kar birikir
   secondMoverSnow: 3,  // ikinci oynayana ek başlangıç karı (fazladan hamleyi karşılar; simülasyonda 3 en dengelisi)
   secondMoverExtra: 1, // ikinci oynayan ilk turunda bu kadar fazladan hamle yapar (ilk hamle avantajını dengeler)
   siegeDiscount: 1,   // kuşatma: ilk komşudan sonraki her komşu karen fiyatı bu kadar düşürür
   baseIncome: 2,      // her tur gelen taban kar
-  tileIncome: 0.2,    // sahip olunan her kare başına gelir, aşağı yuvarlanır (5 kare = +1)
+  tileIncome: 0.4,    // sahip olunan her kare başına gelir, aşağı yuvarlanır (5 kare = +2)
   meltOnAttack: 2,    // ezilen kar: saldırılan karenin değeri bu kadar düşer (en az minValue); döngüyü kırar
   regrowAfter: 2,     // kar yeniden birikir: kare bu kadar tur aynı sahipte kalınca her tur +1, asıl değerine kadar
   freshShield: true,  // taze kar kalkanı: saldırıyla alınan kareye rakip sonraki turunda saldıramaz

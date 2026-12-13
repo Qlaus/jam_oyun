@@ -1,6 +1,6 @@
 // İlk oyun rehberi: oyundaki olaylara göre ilerleyen kısa adımlar.
 const $ = (id) => document.getElementById(id);
-const STORAGE_KEY = 'kartopu-tutorial-v10'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
+const STORAGE_KEY = 'kartopu-tutorial-v11'; // kurallar değişince sürüm artar, rehber yeniden gösterilir
 
 // waitFor: adım bu olaya kadar gizli bekler; advanceOn: bu olay adımı geçer; button: elle geçme
 const STEPS = [
@@ -15,7 +15,7 @@ const STEPS = [
   },
   {
     waitFor: 'myTurn',
-    text: 'Her tur 2 hamle yaparsın; hamlelerin bitince sıra kendiliğinden geçer. Her tur 2 kar, artı her 5 karen için 1 kar gelir; harcamadığın kar birikir. Bir kareyi iki yandan sararsan ucuza alırsın. Erken bitirmek için “Turu bitir”.',
+    text: 'Her tur 2 hamle yaparsın; hamlelerin bitince sıra kendiliğinden geçer. Her tur 2 kar, artı her 5 karen için 2 kar gelir; harcamadığın kar birikir. Bir kareyi iki yandan sararsan ucuza alırsın. Erken bitirmek için “Turu bitir”.',
     button: 'Devam',
   },
   {
@@ -23,7 +23,7 @@ const STEPS = [
     button: 'Devam',
   },
   {
-    text: 'Rakibin karesine saldırabilirsin (değer + 4); kavgada kar ezilir, değeri 2 düşer. Saldırıyla aldığın kare çerçeveli görünür: rakip onu bir sonraki turunda geri alamaz. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var!',
+    text: 'Rakibin karesine saldırabilirsin (değer + 7); kavgada kar ezilir, değeri 2 düşer. Saldırıyla aldığın kare çerçeveli görünür: rakip onu bir sonraki turunda geri alamaz. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var!',
     button: 'Başlayalım',
   },
 ];
