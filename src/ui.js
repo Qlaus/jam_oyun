@@ -2,6 +2,7 @@
 import { CONFIG } from './config.js';
 import { countTiles } from './rules.js';
 import { isMuted } from './audio.js';
+import { THEMES, applyTheme, currentThemeKey } from './themes.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -165,4 +166,19 @@ export function showError(err) {
 export function installErrorHandler() {
   window.addEventListener('error', (e) => showError(e.error || e.message));
   window.addEventListener('unhandledrejection', (e) => showError(e.reason));
+}
+
+// Menüdeki tema düğmeleri: seçilen tema hemen uygulanır ve hatırlanır
+export function setupThemePicker(onChange) {
+  const box = $('themes');
+  const mark = () => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === currentThemeKey())));
+  for (const [key, theme] of Object.entries(THEMES)) {
+    const btn = document.createElement('button');
+    btn.className = 'btn small theme';
+    btn.dataset.key = key;
+    btn.textContent = theme.label;
+    btn.onclick = () => { applyTheme(key); mark(); onChange(); };
+    box.appendChild(btn);
+  }
+  mark();
 }

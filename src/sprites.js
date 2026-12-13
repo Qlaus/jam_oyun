@@ -1,5 +1,6 @@
 // Küçük çizim parçaları: çokgen, ton, fiyat etiketi, parçacıklar, uçan yazılar.
 // Sadece canvas'a çizer, durumu değiştirmez. Eski tarayıcılarda olmayan API kullanılmaz.
+import { CONFIG } from './config.js';
 
 export function fillPoly(ctx, points, color) {
   ctx.beginPath();
@@ -57,7 +58,7 @@ export function drawBadge(ctx, x, y, s, text, accent) {
   const flake = fontSize * 0.42;
   const w = textW + flake * 2 + fontSize * 0.9;
   const h = fontSize * 1.5;
-  ctx.fillStyle = 'rgba(15, 27, 51, 0.88)';
+  ctx.fillStyle = CONFIG.colors.badgeBg;
   roundedRect(ctx, x - w / 2, y - h / 2, w, h, h / 2);
   ctx.fill();
   ctx.fillStyle = accent;
@@ -65,7 +66,7 @@ export function drawBadge(ctx, x, y, s, text, accent) {
   ctx.textBaseline = 'middle';
   const left = x - w / 2 + fontSize * 0.45;
   ctx.fillText(text, left, y + 0.5);
-  snowflake(ctx, left + textW + flake + fontSize * 0.15, y, flake, '#EAF4FB');
+  snowflake(ctx, left + textW + flake + fontSize * 0.15, y, flake, CONFIG.colors.badgeIcon);
 }
 
 export function drawParticle(ctx, x, y, s, p) {
@@ -84,7 +85,7 @@ export function drawFloater(ctx, x, y, s, f) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(15, 27, 51, 0.9)';
+  ctx.strokeStyle = CONFIG.colors.ink;
   const yy = y - 30 * s * ease - 10 * s;
   ctx.strokeText(f.text, x, yy);
   ctx.fillStyle = f.color;

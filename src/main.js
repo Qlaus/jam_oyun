@@ -11,6 +11,7 @@ import { addCapture, addFloater, pruneEffects, clearEffects } from './effects.js
 import { startTutorial, stopTutorial, notifyTutorial, isTutorialDone } from './tutorial.js';
 import { installDebug } from './debug.js';
 import * as ui from './ui.js';
+import { applyTheme, loadThemeKey, isAnimated } from './themes.js';
 
 const N = CONFIG.boardSize;
 const canvas = document.getElementById('board');
@@ -41,7 +42,7 @@ function requestRender() {
   requestAnimationFrame(() => {
     frameQueued = false;
     renderNow();
-    if (pruneEffects(now())) requestRender();
+    if (pruneEffects(now()) || isAnimated()) requestRender(); // kar yağarken ve ışıklar yanarken sürekli çizilir
   });
 }
 
@@ -102,7 +103,7 @@ function checkGameOver() {
 // Tur başı: gelir ve yeniden biriken kar uçan yazıyla gösterilir
 function announceTurn() {
   const anchor = state.board.findIndex((t) => t.owner === state.turn);
-  for (const i of state.lastGrown || []) addFloater(i, '+1', '#EAF4FB', now());
+  for (const i of state.lastGrown || []) addFloater(i, '+1', CONFIG.colors.snow, now());
   if (anchor >= 0 && state.lastIncome > 0) {
     addFloater(anchor, `+${state.lastIncome} kar`, CONFIG.colors.players[state.turn].top, now());
   }
@@ -143,7 +144,7 @@ function perform(action, byHuman) {
   const index = action.row * N + action.col;
   addCapture([index], CONFIG.colors.players[player].top, now());
   const tag = action.type === 'roll' ? `+${action.amount}` : action.cost > 0 ? `−${action.cost}` : '';
-  if (tag) addFloater(index, tag, '#EAF4FB', now());
+  if (tag) addFloater(index, tag, CONFIG.colors.snow, now());
   if (action.type === 'attack') sounds.attack(); else sounds.claim();
   if (byHuman) notifyTutorial(action.type === 'start' ? 'pick' : 'capture');
   if (checkGameOver()) return true;
@@ -235,14 +236,11 @@ setInterval(tickClock, 100);
 window.addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentElement);
 
-installDebug({
-  getState: () => state,
-  setState: (next) => { state = next; },
-  startGame,
-  requestRender,
-});
+installDebug({ getState: () => state, setState: (next) => { state = next; }, startGame, requestRender });
 
-// Menü önce bağlanır; arka planda bir tahta görünsün diye örnek oyun kurulur
+// Tema uygulanır, menü bağlanır; arka planda bir tahta görünsün diye örnek oyun kurulur
+applyTheme(loadThemeKey());
+ui.setupThemePicker(() => { state.players.forEach((p, i) => { p.name = CONFIG.playerNames[i]; }); requestRender(); });
 openMenu();
 state = createGame(randomSeed(), 'pvp');
 resize();

@@ -5,6 +5,9 @@ import { rollsFrom, hoverActionFor } from './select.js';
 import { riseAmount, activeParticles, activeFloaters } from './effects.js';
 import { fillPoly, shade, drawBadge, drawParticle, drawFloater } from './sprites.js';
 import { drawFlat, pickFlat, flatCenter } from './render2d.js';
+import { drawBackdrop } from './scenery.js';
+import { drawSides, drawTop, drawFront } from './decor.js';
+import { currentTheme } from './themes.js';
 
 const N = CONFIG.boardSize;
 const ISO = CONFIG.iso;
@@ -15,7 +18,8 @@ export function isoLayout(width, height) {
   const top = CONFIG.rollEnabled ? Math.max(CONFIG.maxValue, CONFIG.rollCap) : CONFIG.maxValue; // yuvarlanan kar kareyi yükseltir
   const maxH = top * ISO.heightPerValue + ISO.hoverLift + 20; // +20: etiketler için pay
   const natW = N * ISO.tileW;
-  const natH = N * ISO.tileH + maxH;
+  const below = currentTheme().decor.lights ? ISO.tileH * 0.8 : 0; // ışık zinciri için alt pay
+  const natH = N * ISO.tileH + maxH + below;
   const s = Math.max(0.1, Math.min(
     (width - 2 * ISO.margin) / natW,
     (height - 2 * ISO.margin) / natH,
@@ -93,6 +97,7 @@ function drawTile(ctx, L, state, row, col, view, C) {
   // Yan yüzler: sol orta ton, sağ koyu ton
   fillPoly(ctx, [p.left, p.bottom, p.gBottom, p.gLeft], pal.left);
   fillPoly(ctx, [p.bottom, p.right, p.gRight, p.gBottom], pal.right);
+  drawSides(ctx, p, L.s);
   // Üst yüz: iki üçgen, biri biraz açık biri biraz koyu (düşük poligon hissi)
   fillPoly(ctx, topFace, pal.top);
   fillPoly(ctx, [p.top, p.bottom, p.left], shade(pal.top, ISO.faceShade));
@@ -103,6 +108,8 @@ function drawTile(ctx, L, state, row, col, view, C) {
     fillPoly(ctx, [p.top, p.right, p.gRight, p.gBottom, p.gLeft, p.left], COLORS.background);
     ctx.globalAlpha = 1;
   }
+  // Tema süsü (kar kapağı, kartopu, hediye...); sayının yerini ve rengini verir
+  const label = drawTop(ctx, p, tile, index, pal, L.s, L.tw);
   // Taze kar kalkanı: saldırıyla yeni alınmış, rakip bu tur dokunamaz (iç çerçeve)
   if (tile.shield) strokeInset(ctx, p, L.s);
   // Yuvarlama kaynağı: seçilen kendi karen açık renkle boyanır
@@ -117,11 +124,11 @@ function drawTile(ctx, L, state, row, col, view, C) {
     fillPoly(ctx, topFace, COLORS.players[state.turn].top);
     ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = legal && tile.owner === -1 ? COLORS.players[state.turn].left : pal.text;
-  ctx.font = `bold ${Math.round(16 * L.s)}px system-ui, sans-serif`;
+  ctx.fillStyle = legal && tile.owner === -1 ? COLORS.players[state.turn].left : label.color;
+  ctx.font = `bold ${Math.round(16 * L.s)}px ${currentTheme().font}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(tile.value), p.cx, p.cy);
+  ctx.fillText(String(tile.value), label.x, label.y);
   return p;
 }
 
@@ -157,6 +164,7 @@ function drawIso(ctx, state, view, C) {
       if (col >= 0 && col < N) centers[row * N + col] = drawTile(ctx, L, state, row, col, view, C);
     }
   }
+  drawFront(ctx, view, L, N);
   // Fiyat etiketleri en üstte: yasal kareler ve üzerine gelinen kare (kar yetmese de)
   const badgeAt = (index, action) => {
     const p = centers[index];
@@ -216,8 +224,7 @@ function pickIso(x, y, state, view) {
 
 // Dışarıya açık arayüz: config'teki renderMode'a göre çizer ve kare bulur
 export function draw(ctx, state, view) {
-  ctx.fillStyle = COLORS.background;
-  ctx.fillRect(0, 0, view.width, view.height);
+  drawBackdrop(ctx, view);
   const C = buildContext(state, view);
   if (CONFIG.renderMode === 'flat') {
     drawFlat(ctx, state, view, C);
