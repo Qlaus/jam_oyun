@@ -1,4 +1,4 @@
-// Tema sahnesi: gökyüzü, ay, tepeler, ağaçlar, kardan adam, Noel topları ve yağan kar.
+// Tema sahnesi: gökyüzü, güneş, tepeler, ağaçlar, kardan adam, Noel topları ve yağan kar.
 // Sadece canvas'a çizer, oyun durumuna dokunmaz.
 import { CONFIG } from './config.js';
 import { currentTheme, isAnimated } from './themes.js';
@@ -32,11 +32,11 @@ export function snowfall(ctx, view, count, seed, alpha) {
 }
 
 // Karlı çam ağacı
-function tree(ctx, x, y, s, dark) {
+function tree(ctx, x, y, s) {
   fillPoly(ctx, [[x - 3 * s, y], [x + 3 * s, y], [x + 3 * s, y - 10 * s], [x - 3 * s, y - 10 * s]], '#5B4030');
   for (let k = 0; k < 3; k++) {
     const top = y - 46 * s + k * 13 * s, w = (14 + k * 6) * s;
-    fillPoly(ctx, [[x, top], [x + w, top + 22 * s], [x - w, top + 22 * s]], dark ? '#1C3B33' : '#2E6B4F');
+    fillPoly(ctx, [[x, top], [x + w, top + 22 * s], [x - w, top + 22 * s]], '#2E6B4F');
     fillPoly(ctx, [[x, top], [x + w * 0.45, top + 9 * s], [x - w * 0.45, top + 9 * s]], C.snow);
   }
 }
@@ -51,7 +51,7 @@ function snowman(ctx, x, y, s) {
   fillPoly(ctx, [[x + 4 * s, y - 30 * s], [x + 9 * s, y - 30 * s], [x + 11 * s, y - 18 * s], [x + 6 * s, y - 18 * s]], C.players[1].left);
 }
 
-// Arka plan: gökyüzü ve temaya göre ay, tepeler, ağaçlar ya da sıcak ışık topları
+// Arka plan: gökyüzü ve temaya göre güneşli karlı tepeler ya da sıcak ışık topları
 export function drawBackdrop(ctx, view) {
   const d = currentTheme().decor;
   const W = view.width, H = view.height, s = Math.max(0.6, Math.min(W, H) / 700);
@@ -61,23 +61,14 @@ export function drawBackdrop(ctx, view) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
   const t = time(view) / 1000;
-  if (d.sky === 'night') {
-    for (let i = 0; i < 70; i++) {
-      ctx.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t * 0.7 + i * 2.3)) * rand(i, 9);
-      disc(ctx, rand(i, 7) * W, rand(i, 8) * H * 0.7, 0.6 + rand(i, 10), '#FFFFFF');
-    }
-    ctx.globalAlpha = 1;
-    disc(ctx, W - 70 * s, 70 * s, 28 * s, '#FFF6D8');
-    disc(ctx, W - 58 * s, 62 * s, 25 * s, C.skyTop);
-    [[0.05, 1.1], [0.12, 0.8], [0.9, 1.2], [0.96, 0.85]].forEach(([fx, k]) => tree(ctx, fx * W, H - 6 * s, k * s * 1.4, true));
-  } else if (d.sky === 'day') {
+  if (d.sky === 'day') {
     disc(ctx, W * 0.15, H * 0.14, 34 * s, 'rgba(255, 250, 225, 0.9)');
     ctx.fillStyle = '#F4FAFE';
     ctx.beginPath();
     ctx.ellipse(W * 0.15, H * 1.02, W * 0.45, H * 0.32, 0, 0, TAU);
     ctx.ellipse(W * 0.88, H * 1.05, W * 0.4, H * 0.36, 0, 0, TAU);
     ctx.fill();
-    [[0.04, 1.2], [0.11, 0.9], [0.92, 1.3], [0.97, 0.9]].forEach(([fx, k]) => tree(ctx, fx * W, H - 30 * s, k * s * 1.4, false));
+    [[0.04, 1.2], [0.11, 0.9], [0.92, 1.3], [0.97, 0.9]].forEach(([fx, k]) => tree(ctx, fx * W, H - 30 * s, k * s * 1.4));
     snowman(ctx, W * 0.2, H - 14 * s, s * 1.3);
   } else if (d.sky === 'cozy') {
     const glow = ctx.createRadialGradient(W / 2, H * 0.55, 10, W / 2, H * 0.55, Math.max(W, H) * 0.7);

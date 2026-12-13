@@ -1,4 +1,4 @@
-// Tema süsleri: ışık zinciri, öndeki kar, kare üstleri (kar kapağı, kartopu, hediye, kurabiye).
+// Tema süsleri: ışık zinciri, öndeki kar, kare üstleri (kartopu, hediye, kurabiye).
 // Sadece canvas'a çizer; oyun durumunu okur, değiştirmez.
 import { CONFIG } from './config.js';
 import { currentTheme } from './themes.js';
@@ -74,24 +74,9 @@ export function drawTop(ctx, p, tile, index, pal, s, tw) {
   const d = currentTheme().decor;
   const owned = tile.owner >= 0;
   if (!owned && d.neutralTop === 'cookie') return cookie(ctx, p, index, pal, s);
-  if (!owned || d.top === 'plain') return { x: p.cx, y: p.cy, color: pal.text };
-  if (d.top === 'cap') return snowCap(ctx, p, pal, s, tw);
+  if (!owned) return { x: p.cx, y: p.cy, color: pal.text };
   if (d.top === 'snowball') return snowball(ctx, p, tile, pal, s, tw);
   return gift(ctx, p, pal, s, tw);
-}
-
-// Kar kapağı: üst yüzü örten kar ve ön kenarlardan sarkan damlalar
-function snowCap(ctx, p, pal, s, tw) {
-  const q = inset(p, 0.8);
-  fillPoly(ctx, q, C.snow);
-  const r = tw * 0.045;
-  for (const [a, b] of [[q[3], q[2]], [q[2], q[1]]]) {
-    for (let i = 1; i < 4; i++) {
-      const m = mix(a, b, i / 4);
-      disc(ctx, m[0], m[1] + r * 0.4, r * (i % 2 ? 1 : 0.7), C.snow);
-    }
-  }
-  return { x: p.cx, y: p.cy, color: pal.capText };
 }
 
 // Kartopu: değeri büyüdükçe top da büyür; üstünde takım renginde bere

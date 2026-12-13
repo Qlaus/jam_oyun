@@ -50,6 +50,7 @@ export const CONFIG = {
   effects: { riseMs: 420, riseHeight: 14, particleCount: 12, particleMs: 700, floatMs: 1100 },
   audio: { volume: 0.18 },
 
+  // Varsayılan renkler; oyun açılınca seçilen tema (src/themes.js) bunların üstüne yazar
   colors: {
     background: '#0F1B33',
     boardShadow: '#0A1326',

@@ -4,27 +4,11 @@ import { CONFIG } from './config.js';
 
 const STORAGE_KEY = 'kartopu-tema';
 
-// decor: sky (night | day | cozy | plain), snow (yağan kar tanesi sayısı), lights (önde ışık zinciri),
-// top (sahipli karenin üstü: cap | snowball | gift | plain), neutralTop (cookie | plain), sides (brick | plain)
+// decor: sky (day | cozy), snow (yağan kar tanesi sayısı), lights (önde ışık zinciri),
+// top (sahipli karenin üstü: snowball | gift), neutralTop (cookie | plain), sides (brick | plain)
 export const THEMES = {
-  noel: {
-    label: 'Noel Gecesi',
-    names: ['Kırmızı', 'Yeşil'],
-    font: 'system-ui, sans-serif',
-    decor: { sky: 'night', snow: 90, lights: true, top: 'cap', neutralTop: 'plain', sides: 'plain' },
-    colors: {
-      background: '#0E1A36', skyTop: '#081029', skyBottom: '#233465', boardShadow: '#060C1E',
-      neutral: { top: '#F4F8FC', left: '#C9D8E8', right: '#A7BED6', text: '#3A5A8C' },
-      players: [
-        { top: '#D8433C', left: '#B3312B', right: '#86231F', text: '#FFFFFF', capText: '#A3271F' },
-        { top: '#2FA266', left: '#23824F', right: '#18603A', text: '#FFFFFF', capText: '#1B6B41' },
-      ],
-      snow: '#FFFFFF', shield: '#FFE08A', badgeBg: 'rgba(8, 16, 41, 0.9)', badgeIcon: '#F4F8FC', ink: 'rgba(8, 16, 41, 0.9)',
-    },
-    css: { bg: '#0E1A36', panel: '#18264D', text: '#F4F8FC', muted: '#A7BED6', soft: '#C9D8E8', accent: '#D8433C', accentText: '#FFFFFF', overlay: 'rgba(8, 16, 41, 0.8)' },
-  },
-  savas: {
-    label: 'Kartopu Savaşı',
+  kartopu: {
+    label: 'Kartopu',
     names: ['Mavi', 'Kırmızı'],
     font: 'system-ui, sans-serif',
     decor: { sky: 'day', snow: 40, lights: false, top: 'snowball', neutralTop: 'plain', sides: 'brick' },
@@ -55,25 +39,9 @@ export const THEMES = {
     },
     css: { bg: '#2A0E12', panel: '#43181C', text: '#FFF3E0', muted: '#E3C9A8', soft: '#F1DDC2', accent: '#F2C14E', accentText: '#2A0E12', overlay: 'rgba(30, 8, 11, 0.8)' },
   },
-  klasik: {
-    label: 'Klasik',
-    names: ['Mavi', 'Turuncu'],
-    font: 'system-ui, sans-serif',
-    decor: { sky: 'plain', snow: 0, lights: false, top: 'plain', neutralTop: 'plain', sides: 'plain' },
-    colors: {
-      background: '#0F1B33', skyTop: '#0F1B33', skyBottom: '#0F1B33', boardShadow: '#0A1326',
-      neutral: { top: '#EAF4FB', left: '#C5DCEB', right: '#A3C2D6', text: '#2F5A96' },
-      players: [
-        { top: '#3B6FB6', left: '#2F5A96', right: '#234577', text: '#EAF4FB', capText: '#234577' },
-        { top: '#F59A3C', left: '#D97F26', right: '#B8661A', text: '#0F1B33', capText: '#B8661A' },
-      ],
-      snow: '#FFFFFF', shield: '#EAF4FB', badgeBg: 'rgba(15, 27, 51, 0.88)', badgeIcon: '#EAF4FB', ink: 'rgba(15, 27, 51, 0.9)',
-    },
-    css: { bg: '#0F1B33', panel: '#16264A', text: '#EAF4FB', muted: '#A3C2D6', soft: '#C5DCEB', accent: '#F59A3C', accentText: '#0F1B33', overlay: 'rgba(15, 27, 51, 0.82)' },
-  },
 };
 
-export const DEFAULT_THEME = 'noel';
+export const DEFAULT_THEME = 'kartopu';
 let currentKey = DEFAULT_THEME;
 
 export const currentTheme = () => THEMES[currentKey];

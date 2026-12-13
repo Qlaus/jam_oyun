@@ -20,6 +20,6 @@ Sonra tarayıcıda `localhost:8000`. (ES modülleri `file://` ile açılmaz.)
 - Kar yuvarla: kendi karene, sonra komşu kendi karene tıkla; kar oraya taşınır (1 hamle, kar harcamaz, en fazla 8).
 - 33 kareye ulaşan ya da rakibi silen kazanır.
 - Satranç saati: herkesin 3 dakikası var; süresi biten kaybeder.
-- Menüden tema seçilir: Noel Gecesi, Kartopu Savaşı, Hediye Paketi ya da Klasik.
+- Menüden tema seçilir: Kartopu ya da Hediye Paketi (Noel).
 
 Tüm sayılar `src/config.js` içinde. Donmuş sınır kuralı için `frozenFrontier: true`. Düz görünüm için `renderMode: 'flat'` ya da konsolda `__debug.toggleView()`.
