@@ -4,7 +4,7 @@ export const CONFIG = {
   minValue: 1,
   maxValue: 5,
   claimExtra: 1,      // boş kare alma: değer + 1
-  attackExtra: 7,     // rakip karesine saldırı: değer + 7 (gelir 0,4 iken daha ucuzu geri al-ver döngüsüne giriyor)
+  attackExtra: 5,     // rakip karesine saldırı: değer + 5
   actionsPerTurn: 2,  // her tur en fazla 2 hamle; hamleler bitince sıra otomatik geçer, harcanmayan kar birikir
   secondMoverSnow: 3,  // ikinci oynayana ek başlangıç karı (fazladan hamleyi karşılar; simülasyonda 3 en dengelisi)
   secondMoverExtra: 1, // ikinci oynayan ilk turunda bu kadar fazladan hamle yapar (ilk hamle avantajını dengeler)

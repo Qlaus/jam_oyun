@@ -23,7 +23,7 @@ const STEPS = [
     button: 'Devam',
   },
   {
-    text: 'Rakibin karesine saldırabilirsin (değer + 7); kavgada kar ezilir, değeri 2 düşer. Saldırıyla aldığın kare çerçeveli görünür: rakip onu bir sonraki turunda geri alamaz. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var!',
+    text: 'Rakibin karesine saldırabilirsin (değer + 5); kavgada kar ezilir, değeri 2 düşer. Saldırıyla aldığın kare çerçeveli görünür: rakip onu bir sonraki turunda geri alamaz. 33 kareye ulaşan ya da rakibi silen kazanır. Üstteki saat: 3 dakikan var!',
     button: 'Başlayalım',
   },
 ];
